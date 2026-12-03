@@ -100,6 +100,11 @@
       </div>
       <div class="statusline"><p id="phase" data-testid="phase" role="status" tabindex="-1"></p>
         <div class="game-actions"><button id="last-move" type="button" aria-pressed="false" aria-describedby="last-move-detail"></button>
+          <div id="replay-controls" role="group" hidden>
+            <button type="button" id="replay-previous">←</button>
+            <span id="replay-position" role="status" aria-atomic="true"></span>
+            <button type="button" id="replay-next">→</button>
+          </div>
         </div></div>
       <div id="board-shell">
         <div id="board" role="group" aria-label="Chessboard"></div>
@@ -126,7 +131,7 @@
         <div class="result-row"><dt data-t="resultBoardLabel"></dt><dd id="result-board"></dd></div>
         <div class="result-row" id="result-bonus" hidden><dt data-t="resultPredictionsLabel"></dt><dd id="result-predictions"></dd></div>
       </dl>
-      <button type="button" id="result-dismiss" data-t="resultViewBoard" autofocus></button>
+      <button type="button" id="result-dismiss" data-t="reviewMoves" autofocus></button>
     </dialog>
     <dialog id="promotion" aria-labelledby="promotion-title">
       <h2 id="promotion-title" data-t="promotion"></h2>

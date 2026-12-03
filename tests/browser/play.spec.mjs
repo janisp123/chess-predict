@@ -476,7 +476,7 @@ test('a live board loss crumbles your pieces first at the king, then opens Board
  await expect(page.locator('#result-board')).toHaveText('You lose');
  await expect(page.locator('#result-predictions')).toHaveText('You win');
  await expect(layer.locator('.finale-rubble').first()).toHaveCSS('opacity','1');
- await page.getByRole('button',{name:'View final board'}).click();
+ await page.getByRole('button',{name:'Review moves'}).click();
  await expect(layer.locator('.finale-tile')).toHaveCount(0);
  await expect(page.locator('[data-square=e1] .piece')).toBeVisible();
 });

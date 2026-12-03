@@ -1,6 +1,6 @@
 # Current working checkpoint
 
-Current task: CHESS-016 (includes CHESS-012 through CHESS-015)
+Current task: CHESS-018. CHESS-016 and CHESS-017 below are historical candidate notes.
 
 - Repository: janisp123/chess-predict; canonical main. Draft PR #1. Live base e837b537006293019c0cf42b441f588490002e99 remains unchanged.
 - Reduced motion previously showed Effects: Both while silently skipping effects. Off is now shown by default when reduced motion applies; explicitly choosing an active effect opts in. Enabled Effects uses the same accent as active speed. Dust is more visible. The four local hashed favicons reuse the homepage P design and follow saved color.
@@ -16,3 +16,9 @@ Current task: CHESS-016 (includes CHESS-012 through CHESS-015)
 - Added a static 1200×630 dark-board social image and metadata, not visible in the game UI. Vite copies the image through to the release archive.
 - If the game moves to a different domain, update the absolute share URLs in `index.html`. If replacing the art, use a new versioned filename and update the static tags, release allowlist and tests together.
 - Existing draft PR #1 only. No merge or deploy in this task.
+
+## CHESS-018: read-only move review
+- Base: `d16e3fed23c136ba182c27333badc7c5c11afb7f` (main). Branch: `feat/post-game-replay`.
+- Result dialog offers Review moves after the existing finale. The arrows show the exact board, move coordinates and notation. Replay changes no saved data or outcome. The Last move toggle stays in ongoing games.
+- Local proof: protocol, 36 unit tests, 4 bundle tests and 2 touch-screen replay scenarios passed. Physical phone not tested. See the pull request for full-suite results and production status.
+- Next: verify pull-request checks and wait for the owner’s merge/deploy commands.

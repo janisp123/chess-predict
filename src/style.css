@@ -112,6 +112,9 @@ main{position:relative;z-index:1}
 .large-board .game-stage #board-shell{width:min(100%,56rem,max(31rem,calc(100dvh - 10.5rem)))}
 .large-board .game-stage #board{width:100%}
 .game-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+#replay-controls{display:flex;align-items:center;gap:.45rem}
+#replay-controls button{font-size:1.2rem}
+#replay-position{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
 #last-move-arrow,#move-flights,#move-impacts,#finale-layer{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
 #last-move-arrow{z-index:2;opacity:.8}
 #last-move-line{stroke:#ffd76e;stroke-width:.18;stroke-linecap:round}
