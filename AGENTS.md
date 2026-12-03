@@ -30,4 +30,4 @@ Read [docs/MEMORY_PROTOCOL.md](docs/MEMORY_PROTOCOL.md). Bind the exact reposito
 
 ## Project-specific rules
 
-**Owner: replace this paragraph before beginning implementation.** Define purpose, architecture, privacy, scope, product/release gates and real behavior tests. Stronger project-specific safeguards remain binding; generic upgrades must not overwrite them.
+Chess Predict is an independently deployable browser-only game. Current scope and tests are defined in the first-build design and plan under docs/superpowers/. No real user data, account, backend, runtime CDN, or shared credentials. No release without separate Owner approval and verified licensing, exact CI, mobile browser checks and production health; do not merge without explicit M for this task.

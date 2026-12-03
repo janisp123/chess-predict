@@ -1,0 +1,46 @@
+name: Chess Predict checks
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:browser
+
+      - name: Test release archive rules
+        run: PYTHONPATH=scripts python3 -m unittest discover -s tests -p chess_release_bundle_test.py
+      - name: Package exact checked Chess source
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          CHECKED_SOURCE: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CHECKED_SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse "$CHECKED_SOURCE^{tree}")" = "$(git rev-parse 'HEAD^{tree}')"
+          python3 scripts/chess_release_bundle.py --commit "$CHECKED_SOURCE"
+      - name: Upload checked public Chess build
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chess-release-${{ github.event.pull_request.head.sha }}
+          path: chess-release.zip
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error

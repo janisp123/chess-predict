@@ -1,14 +1,18 @@
 # Current working checkpoint
 
-## Current state (replace this block, do not append)
+Current task: CHESS-016 (includes CHESS-012 through CHESS-015)
 
-- Repository / canonical ref: set exact owner/repository and branch when instantiated.
-- Active task / authorization / status: none; new project skeleton.
-- Agent / base / verified implementation revision / branch / PR: not established.
-- Objective / constraints: define project-specific rules, approved architecture and tests before coding.
-- Done: template only; no verified product implementation.
-- Pending / tests / review / blockers: project-specific purpose and first approved task; NOT RUN.
-- Exact next action: record project identity, approved decisions and task; create discoverable branch/PR when implementation starts.
-- Evidence: [TD list](TD_LIST.md), [decisions](DECISIONS.md), [memory protocol](MEMORY_PROTOCOL.md). Historical checkpoints remain in Git.
+- Repository: janisp123/chess-predict; canonical main. Draft PR #1. Live base e837b537006293019c0cf42b441f588490002e99 remains unchanged.
+- Reduced motion previously showed Effects: Both while silently skipping effects. Off is now shown by default when reduced motion applies; explicitly choosing an active effect opts in. Enabled Effects uses the same accent as active speed. Dust is more visible. The four local hashed favicons reuse the homepage P design and follow saved color.
+- Public CI can package exact verified same-repository Chess files, including licenses, a version marker and per-file SHA-256. No access to deployment keys or production. Private isolated route is design-only in server-infrastructure PR #71.
+- Captures shatter into three pieces and seven stone chips with a localized impact ring. Ordinary landing dust and animation speed are unchanged.
+- Board result is primary. A checkmated side collapses into material-themed rubble over three seconds; a centered dialog reports board and optional prediction result. The final position and saved data remain intact.
+- Results wait on actual collapse animation completion when Effects is active, including explicit opt-in under reduced motion.
+- Local proof: protocol PASS; Node 33/33; archive 3/3; static build and archive PASS; browser 32/32. Physical devices NOT RUN. No merge or deploy authorized for this candidate.
+- Added by: dot (Owner request).
+- Implemented by: dot (candidate only; integration pending).
 
-Template maintenance: MEMORY-001 documentation candidate; acceptance and rollout tracked by its PR, not inherited as product work.
+## CHESS-017: share preview
+- Added a static 1200×630 dark-board social image and metadata, not visible in the game UI. Vite copies the image through to the release archive.
+- If the game moves to a different domain, update the absolute share URLs in `index.html`. If replacing the art, use a new versioned filename and update the static tags, release allowlist and tests together.
+- Existing draft PR #1 only. No merge or deploy in this task.

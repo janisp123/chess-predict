@@ -81,3 +81,59 @@ Standard S phase checklist and progress display documented, with evidence and un
 ## 2026-11-30 — MEMORY-001 STARTED (chat)
 
 Owner approved shared memory upgrade for template and repositories. Baseline 9da8508964efe12442f240656f23a2e12e75bc4e. Candidate: repository identity, compact startup, current checkpoints, branch discovery, concurrency and Git fallback. No runtime, permissions, subscriptions or deployment changes. Final checks and fresh-session acceptance NOT RUN.
+
+## 2026-12-03 — CHESS-001 STARTED (dot)
+
+Owner approved design planning and implementation of first playable candidate. Baseline `e1112bdbd642bfbb59a183236072f5ad265cabb4`; branch `feat/chess-predict-mvp`. Design and plan recorded; product tests NOT RUN at start. No merge, hosting or DNS authorized.
+
+### CHESS-001 — first tested candidate (dot)
+Local application revision `48aecd8789a4da7cbb9f4120496f2ad232410691`: portable browser build, chess rules and predictions, two real engine configurations, browser-only resume, coin flip and EN/LV/RU theme controls. Python protocol PASS, Node 13/13 PASS, static build PASS, Chromium 5/5 PASS. Physical devices, production and Elo calibration NOT RUN. M/D not performed.
+
+## 2026-12-03 — CHESS-002 STARTED (dot)
+Owner requested a larger board and a head-to-head opponent prediction contest. Existing tested Chess candidate is the base. See the duel design and implementation plan. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-003 STARTED (dot)
+Owner requested prediction-driven code rain, an original grimdark board and pieces, and a live style switch. Base Chess PR #1 head 7424b2c3d98c8d5d9c94387f238061d7b8ab7f81. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-004 STARTED (dot)
+Owner requested board-side phase tokens in addition to the live status text. Inspired by a single consolidated initiative indicator, not copied graphics. Desktop sword is near player's edge during Move; question mark near the opposite edge during Predict. On small screens the same indicator sits by the status text. Hide while the AI acts or the game ends. No chess logic or deployment changes. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-005 STARTED (dot)
+Owner requested exactly Normal and Slow, two-second movement by both sides in Slow, and a last-move arrow. Base Chess PR #1 f6124c357fee888963ade17ad33b6bd9bdd97c57; not deployed. Test phase sequencing, preference persistence, orientation, and reduced motion.
+
+## 2026-12-03 — CHESS-006 STARTED (dot)
+Owner requested New Game in the toolbar, a Rules overlay that does not reflow the board, reliable explicitly selected Slow, weighted landings, and a more identifiable Grimdark knight. Base exact live draft 03afafd0ddf209052060c6962f3c30ed80dc8569. No change to chess rules, scoring, hosting, or production in this candidate. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-007 STARTED (dot)
+Owner requested that Chess header links open separately rather than navigate away from an active game. Base draft 404c9ee66abfcc5a826ffef04f154e77ade2b2ff. No publication or Caddy changes.
+
+## 2026-12-03 — CHESS-008 STARTED (dot)
+Owner requested icon-only normal Move/Predict cues. Base draft c11364fc2fc32efb0cb43eee69636be3ffe43779; keep accessible phase text, prominent check and mate messages, and visible engine error/waiting status. No gameplay or server changes.
+
+## 2026-12-03 — CHESS-009 STARTED (dot)
+Owner requested beginner/casual/stronger-casual difficulties, Light/Dark names, rules over the board with phase cues, and a crushing capture animation. Base live draft de606b0324261320d613647b7c3ee9a165e05cdc. Plan: test engine selection and saves, modal pause/dismissal/localization, and capture timing; preserve Slow and reduced-motion behavior. No release authorized. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-010 STARTED (dot)
+Owner requested that correct prediction square outlines and check badges match the correctly predicted piece’s side, instead of green for both. Base draft 1da68041e1f67a644920893b4eb723793c9323ce. No scoring or release change. Tests NOT RUN at start.
+Owner also requested that the board cue disappear after five seconds, without erasing scores.
+
+## 2026-12-03 — CHESS-011 STARTED (dot)
+Owner requested more visible weight-driven landing dust and switchable landing/capture effects at either speed. Base live draft 44a4e961fbdf4a95c8bb1b28bcc29d65f208960a. Plan: persist a four-way toggle; layer transient dust and crush visuals without delaying play; keep reduced-motion support. Tests NOT RUN at start. No release authorized.
+
+## 2026-12-03 — CHESS-012 STARTED (dot)
+Owner requested hands-off Chess deployment using the existing GitHub-to-VPS mechanism. Base live draft bf891fbb1c690a4e652b46c5fae7fa724ee2ea30. Prepare a checked public build archive and a separate private, Chess-only release target. No credential, VPS, DNS or homepage change in this candidate. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-013 STARTED (dot)
+Owner reported invisible landing/capture effects and requested the homepage’s adaptive P favicon on Chess. Reproduced Both being silently suppressed by reduced motion. Correct the effective indicator, keep reduced motion as default unless manually overridden, and strengthen the dust. No production changes authorized in this candidate.
+
+## 2026-12-03 — CHESS-014 STARTED (dot)
+Owner requested that capture impacts look distinct and stronger than ordinary moves. Preserve the existing glide, landing dust and settings. Add broken piece fragments and debris; keep motion optional and do not delay either speed. Base draft e6bbafca470a2bfff8e8bae27755c0657fbec291. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-015 STARTED (dot)
+Owner requested a three-second checkmate collapse and a board-first result panel. In either theme and orientation only the checkmated side collapses. Predictions are secondary; total victory requires both wins. Keep saved games and ordinary captures unchanged. Base live draft 4bea646275f4e19a3e24ad1abcfbd32d31e16539. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-016 STARTED (dot)
+Owner reported that the result could appear without the checkmate collapse. In reduced motion, explicit active Effects settings currently enable move effects but not the finale. Match the effective Effects setting and wait for actual collapse animations to finish before the result opens. Base live e837b537006293019c0cf42b441f588490002e99. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-017 STARTED (dot)
+Owner approved a standalone Discord/social preview image with the game's dark board. Do not change the rendered game. Baseline: checked draft `1bec05ae71e65a5a92b6eebb6f75c1bb0e4d4dd5`.
