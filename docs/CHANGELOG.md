@@ -103,3 +103,6 @@ Owner requested exactly Normal and Slow, two-second movement by both sides in Sl
 
 ## 2026-12-03 — CHESS-006 STARTED (dot)
 Owner requested New Game in the toolbar, a Rules overlay that does not reflow the board, reliable explicitly selected Slow, weighted landings, and a more identifiable Grimdark knight. Base exact live draft 03afafd0ddf209052060c6962f3c30ed80dc8569. No change to chess rules, scoring, hosting, or production in this candidate. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-007 STARTED (dot)
+Owner requested that Chess header links open separately rather than navigate away from an active game. Base draft 404c9ee66abfcc5a826ffef04f154e77ade2b2ff. No publication or Caddy changes.

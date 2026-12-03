@@ -30,3 +30,15 @@ test('phase token is decorative, independent of the live status text',async()=>{
  assert.match(html,/<div id="phase-token"[^>]+aria-hidden="true"[^>]+hidden/);
  assert.match(html,/<p id="phase"[^>]*role="status"/);
 });
+
+test('all game header links open in a separate context',async()=>{
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ const masthead=html.match(/<div class="brand-bar"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+ assert.ok(masthead);
+ const links=[...masthead.matchAll(/<a\b[^>]*>/g)].map(m=>m[0]);
+ assert.equal(links.length,5);
+ for(const link of links){
+  assert.match(link,/target="_blank"/);
+  assert.match(link,/rel="noopener noreferrer"/);
+ }
+});

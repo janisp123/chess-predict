@@ -279,3 +279,16 @@ test('checkmate is prominent and uses the selected page accent',async({page})=>{
  expect(actual.color).toBe('rgb(101, 201, 243)');
  expect(actual.size).toBeGreaterThan(20);
 });
+
+test('main and profile links leave an active game in its tab',async({page,context})=>{
+ await context.route('https://paegle.dev/**',r=>r.fulfill({body:'Homepage destination'}));
+ await context.route('https://github.com/janisp123',r=>r.fulfill({body:'GitHub destination'}));
+ await page.goto('/');await page.getByLabel('Classic chess').check();await page.getByRole('button',{name:'Start game'}).click();
+ const start=page.url(),snapshot=await saved(page);
+ for(const label of ['Back to paegle.dev','GitHub']){
+  const [popup]=await Promise.all([page.waitForEvent('popup'),page.getByRole('link',{name:label}).click()]);
+  await popup.waitForLoadState('domcontentloaded');expect(popup.url()).not.toBe(start);await popup.close();
+  expect(page.url()).toBe(start);expect(await saved(page)).toBe(snapshot);
+ }
+ await expect(page.getByRole('link',{name:'Email'})).toHaveAttribute('target','_blank');
+});

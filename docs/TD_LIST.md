@@ -6,7 +6,7 @@
 
 MEMORY-001: read the opening index and relevant task; consult [WORK_CHECKPOINT.md](WORK_CHECKPOINT.md) for current branch/PR and [MEMORY_PROTOCOL.md](MEMORY_PROTOCOL.md) for recovery. Historical evidence stays outside the active backlog.
 
-Current task: CHESS-006. Template-maintenance PRs are not inherited project tasks.
+Current task: CHESS-007. Template-maintenance PRs are not inherited project tasks.
 
 ## Active backlog
 
@@ -50,5 +50,11 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 ### CHESS-006 — Stable board layout, weighted landings, and clearer alerts
 - Status: IN_REVIEW; not merged or deployed.
 - Owner requested toolbar New Game, Rules without reflow, explicit Slow behavior, visibly weighted landings, a clearer Grimdark knight, and palette-matched prominent check/mate text.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.
+
+### CHESS-007 — Open Chess header links away from the active game
+- Status: IN_REVIEW; not merged or deployed.
+- Owner requested that the main-site link and social/contact icons preserve the current game tab.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.
