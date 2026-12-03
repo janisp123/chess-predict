@@ -1,0 +1,166 @@
+import './style.css';
+import {createGame} from './game.mjs';
+import {findMove} from './engine.mjs';
+import {loadPreferences,savePreferences,loadGame,saveGame,PALETTE} from './preferences.mjs';
+import {STRINGS} from './i18n.mjs';
+
+const $=id=>document.getElementById(id);
+const setup=$('setup'),board=$('board'),dialog=$('promotion'),gameRegion=$('game');
+const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
+const launch=location.hash;
+const prefs=loadPreferences(storage,launch);
+if(launch&&['lang','color'].some(key=>new URLSearchParams(launch.slice(1)).has(key))){
+  history.replaceState(null,'',location.pathname+location.search);
+}
+const restored=loadGame(storage);
+let game=restored.game??null,showSetup=!game;
+let issue=restored.status==='invalid'?'storedInvalid':restored.status==='unavailable'?'storageError':null;
+let selected=null,focusSquare=null,promotion=[],coin=null,flipping=false,activeSearch=null,engineFailed=false;
+const t=key=>STRINGS[prefs.lang][key];
+const sideName=side=>t(side==='w'?'white':'black');
+const files='abcdefgh';
+const glyph={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const el=(tag,cls,value)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
+const squareElement=square=>board.querySelector('[data-square="'+square+'"]');
+const workerAsset=new URL(import.meta.env.BASE_URL+'engine/stockfish-19-lite-single.js',document.baseURI);
+
+function render(){
+  document.documentElement.lang=prefs.lang;
+  document.documentElement.dataset.color=prefs.color;
+  document.documentElement.style.setProperty('--accent',PALETTE[prefs.color]);
+  document.querySelectorAll('[data-t]').forEach(node=>{node.textContent=t(node.dataset.t);});
+  document.querySelectorAll('button.lang').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lang===prefs.lang)));
+  $('theme').setAttribute('aria-label',t('theme'));$('theme').title=t('theme');
+  document.querySelector('nav').setAttribute('aria-label',t('preferences'));
+  board.setAttribute('aria-label',t('chessboard'));gameRegion.setAttribute('aria-label',t('game'));
+  $('notice').hidden=!issue;$('notice').textContent=issue?t(issue):'';
+  $('coin-result').textContent=flipping?t('tossing'):coin?t('coin')+' '+sideName(coin):'';
+  $('coin-result').classList.toggle('toss',flipping);
+  setup.hidden=!showSetup;gameRegion.hidden=showSetup;
+  setup.querySelectorAll('fieldset').forEach(x=>{x.disabled=flipping;});
+  $('start').textContent=t(game?'replace':'start');$('start').disabled=flipping;
+  $('replace-warning').hidden=!game;$('back').hidden=!game;$('back').disabled=flipping;
+  if(showSetup || !game)return;
+  const phase=game.phase(),outcome=game.outcome();
+  const status=outcome?(outcome.kind==='mate'?(outcome.winner===game.settings().side?'won':'lost'):outcome.kind):
+    phase==='engine'&&engineFailed?'engineError':phase==='player'&&game.inCheck()?'check':phase;
+  $('phase').textContent=t(status);
+  $('retry').hidden=!(phase==='engine'&&engineFailed);
+  const {mode,side,difficulty}=game.settings();
+  const score=game.score();
+  $('stats').hidden=mode!=='predict';
+  $('stats').textContent=[t('points')+': '+score.points,t('accuracy')+': '+score.correct+' / '+score.attempts+
+    (score.attempts?' ('+Math.round(score.correct/score.attempts*100)+'%)':''),t('streak')+': '+score.streak,
+    t('best')+': '+score.best,score.last===null?'':t(score.last?'hit':'miss')].filter(Boolean).join(' · ');
+  $('match').textContent=[t(mode),t(difficulty),sideName(side)].join(' · ');
+  const moves=game.history();$('moves').textContent=moves.length?t('moves')+': '+moves.slice(-16).join(' '):'';
+  renderBoard(side);
+}
+function displaySquares(side){
+  const ranks=side==='w'?Array.from('87654321'):Array.from('12345678');
+  const columns=side==='w'?Array.from(files):Array.from(files).reverse();
+  return ranks.flatMap(rank=>columns.map(file=>file+rank));
+}
+function renderBoard(side){
+  const positions=displaySquares(side);
+  if(!focusSquare)focusSquare=positions[0];
+  const hadFocus=board.contains(document.activeElement);
+  const pieces=new Map(game.board().flat().filter(Boolean).map(piece=>[piece.square,piece]));
+  const targets=selected?new Set(game.legal(selected).map(m=>m.slice(2,4))):new Set();
+  const interactive=['player','guess'].includes(game.phase());
+  const fragment=document.createDocumentFragment();
+  positions.forEach((sq,index)=>{
+    const piece=pieces.get(sq),button=el('button','square');
+    button.type='button';button.dataset.square=sq;button.tabIndex=sq===focusSquare?0:-1;
+    button.classList.toggle('dark',(files.indexOf(sq[0])+Number(sq[1]))%2===1);
+    button.classList.toggle('selected',sq===selected);button.classList.toggle('target',targets.has(sq));
+    button.setAttribute('aria-pressed',String(sq===selected));
+    if(!interactive)button.setAttribute('aria-disabled','true');
+    button.setAttribute('aria-label',sq+': '+(piece?sideName(piece.color)+' '+t(piece.type):t('empty')));
+    if(piece){const icon=el('span','piece '+(piece.color==='w'?'white-piece':'black-piece'),glyph[piece.type]);icon.ariaHidden='true';button.append(icon);}
+    if(index>=56){const node=el('span','file',sq[0]);node.ariaHidden='true';button.append(node);}
+    if(index%8===0){const node=el('span','rank',sq[1]);node.ariaHidden='true';button.append(node);}
+    fragment.append(button);
+  });
+  board.replaceChildren(fragment);
+  if(hadFocus)squareElement(focusSquare)?.focus({preventScroll:true});
+}
+function persist(){
+  issue=saveGame(storage,game)?null:'storageError';
+}
+function play(input){
+  if((game.phase()==='guess'?game.guess(input):game.move(input))){
+    selected=null;persist();render();void requestReply();
+  }
+}
+function select(square){
+  if(!game||showSetup||!['player','guess'].includes(game.phase()))return;
+  focusSquare=square;
+  if(selected===square){selected=null;render();return;}
+  if(selected){
+    const moves=game.legal(selected).filter(m=>m.slice(2,4)===square);
+    if(moves.length>1){promotion=moves;dialog.showModal();return;}
+    if(moves.length===1){play(moves[0]);return;}
+  }
+  selected=game.legal(square).length?square:null;render();
+}
+async function requestReply(){
+  if(!game||game.phase()!=='engine'||activeSearch||engineFailed)return;
+  const current=game,controller=new AbortController();activeSearch=controller;
+  try {
+    const move=await findMove({difficulty:current.settings().difficulty,moves:current.engineMoves(),
+      makeWorker:()=>new Worker(workerAsset),signal:controller.signal});
+    if(game!==current||controller.signal.aborted)return;
+    if(!game.reply(move))throw new Error('Rejected illegal or stale reply');
+    persist();
+  } catch {
+    if(game===current&&!controller.signal.aborted)engineFailed=true;
+  } finally{
+    if(activeSearch===controller){activeSearch=null;render();}
+  }
+}
+async function start(){
+  if(flipping)return;
+  const data=new FormData(setup);
+  const side=data.get('side');
+  let chosen=side;
+  coin=null;
+  if(side==='random'){
+    flipping=true;render();
+    const toss=new Uint8Array(1);crypto.getRandomValues(toss);
+    await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?200:750));
+    chosen=toss[0]%2?'b':'w';coin=chosen;flipping=false;
+  }
+  activeSearch?.abort();activeSearch=null;
+  game=createGame({mode:data.get('mode'),side:chosen,difficulty:data.get('difficulty')});
+  engineFailed=false;selected=null;focusSquare=null;showSetup=false;
+  persist();render();$('phase').focus();void requestReply();
+}
+setup.addEventListener('submit',event=>{event.preventDefault();void start();});
+$('new-game').addEventListener('click',()=>{selected=null;showSetup=true;render();setup.querySelector('input:checked')?.focus();});
+$('back').addEventListener('click',()=>{showSetup=false;render();$('new-game').focus();});
+$('retry').addEventListener('click',()=>{engineFailed=false;render();$('phase').focus();void requestReply();});
+$('theme').addEventListener('click',()=>{
+  const keys=Object.keys(PALETTE);prefs.color=keys[(keys.indexOf(prefs.color)+1)%keys.length];savePreferences(storage,prefs);render();
+});
+document.querySelectorAll('button.lang').forEach(button=>button.addEventListener('click',()=>{
+  prefs.lang=button.dataset.lang;savePreferences(storage,prefs);render();
+}));
+board.addEventListener('click',event=>{const target=event.target.closest('button[data-square]');if(target)select(target.dataset.square);});
+board.addEventListener('keydown',event=>{
+  const target=event.target.closest('button[data-square]');if(!target)return;
+  const offsets={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(!Object.hasOwn(offsets,event.key))return;
+  event.preventDefault();
+  const positions=displaySquares(game.settings().side),i=positions.indexOf(target.dataset.square);
+  const [dx,dy]=offsets[event.key],col=(i%8)+dx,row=Math.floor(i/8)+dy;
+  if(col<0||col>7||row<0||row>7)return;
+  target.tabIndex=-1;focusSquare=positions[row*8+col];
+  const next=squareElement(focusSquare);next.tabIndex=0;next.focus();
+});
+dialog.addEventListener('close',()=>{promotion=[];squareElement(focusSquare)?.focus();});
+dialog.querySelectorAll('[data-promotion]').forEach(b=>b.addEventListener('click',()=>{
+  const move=promotion.find(m=>m.endsWith(b.dataset.promotion));dialog.close();if(move)play(move);
+}));
+$('cancel-promotion').addEventListener('click',()=>dialog.close());
+render();void requestReply();

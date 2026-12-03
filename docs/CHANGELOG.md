@@ -81,3 +81,10 @@ Standard S phase checklist and progress display documented, with evidence and un
 ## 2026-11-30 — MEMORY-001 STARTED (chat)
 
 Owner approved shared memory upgrade for template and repositories. Baseline 9da8508964efe12442f240656f23a2e12e75bc4e. Candidate: repository identity, compact startup, current checkpoints, branch discovery, concurrency and Git fallback. No runtime, permissions, subscriptions or deployment changes. Final checks and fresh-session acceptance NOT RUN.
+
+## 2026-12-03 — CHESS-001 STARTED (dot)
+
+Owner approved design planning and implementation of first playable candidate. Baseline `e1112bdbd642bfbb59a183236072f5ad265cabb4`; branch `feat/chess-predict-mvp`. Design and plan recorded; product tests NOT RUN at start. No merge, hosting or DNS authorized.
+
+### CHESS-001 — first tested candidate (dot)
+Local application revision `48aecd8789a4da7cbb9f4120496f2ad232410691`: portable browser build, chess rules and predictions, two real engine configurations, browser-only resume, coin flip and EN/LV/RU theme controls. Python protocol PASS, Node 13/13 PASS, static build PASS, Chromium 5/5 PASS. Physical devices, production and Elo calibration NOT RUN. M/D not performed.

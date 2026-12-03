@@ -6,10 +6,16 @@
 
 MEMORY-001: read the opening index and relevant task; consult [WORK_CHECKPOINT.md](WORK_CHECKPOINT.md) for current branch/PR and [MEMORY_PROTOCOL.md](MEMORY_PROTOCOL.md) for recovery. Historical evidence stays outside the active backlog.
 
-No approved product tasks yet. Template-maintenance PRs are not inherited project tasks.
+Current task: CHESS-001. Template-maintenance PRs are not inherited project tasks.
 
 ## Active backlog
 
-No approved tasks yet. Do not implement ideas until the owner explicitly authorizes the change.
+### CHESS-001 — First playable Chess Predict
+- Status: IN_REVIEW / first candidate locally tested; not merged or deployed.
+- Owner approved planning and execution on 2026-12-03.
+- Goal and acceptance: first-build design and test plan in docs/superpowers/.
+- Dependencies: pinned chess rules/engine; live hosting and licensing verification are separate gates.
+- Added by: dot (Owner request).
+- Implemented by: dot (candidate only; integration pending).
 
 For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PARTIAL/BLOCKED/IN_REVIEW/DONE), dependencies, **Added by: chat/cw/codex/Owner**, and **Implemented by: Not yet** until verified. Preserve task attribution when another agent edits it. Completed work belongs in `docs/CHANGELOG.md`, not indefinitely here.

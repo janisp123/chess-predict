@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/engine/
+playwright-report/
+test-results/
+.superpowers/
+/public/notices/

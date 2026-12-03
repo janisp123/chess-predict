@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+test('page contains all keyboard and settings entry points',async()=>{
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ for(const id of ['theme','setup','game','board','promotion','phase','stats','new-game']) assert.ok(html.includes('id="'+id+'"'),id);
+});
+
+test('all UI keys are translated in all offered languages',async()=>{
+ const {STRINGS}=await import('../src/i18n.mjs');
+ for(const lang of ['en','lv','ru']){
+   assert.deepEqual(Object.keys(STRINGS[lang]).sort(),Object.keys(STRINGS.en).sort());
+   assert.ok(Object.values(STRINGS[lang]).every(x=>x.trim().length));
+ }
+});
