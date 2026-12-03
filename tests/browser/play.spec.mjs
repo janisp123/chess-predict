@@ -173,3 +173,27 @@ test('three persisted misses turn rain off even after a prior successful guess',
  await expect(canvas).toBeHidden();
  await expect(page.getByTestId('score')).toContainText('You: 1 / 4');
 });
+
+test('a sword marks Move and a question mark marks Predict without taking board space on mobile',async({page})=>{
+ await page.setViewportSize({width:1550,height:950});
+ await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify({version:1,mode:'predict',side:'w',difficulty:'normal',events:[]})));
+ await page.goto('/');
+ const token=page.locator('#phase-token'), board=page.locator('#board');
+ await expect(token).toHaveAttribute('data-kind','move');
+ await expect(token.locator('.phase-sword')).toBeVisible();
+ await expect(token.locator('.phase-question')).toBeHidden();
+ const b=await board.boundingBox(), move=await token.boundingBox();
+ expect(move.x).toBeGreaterThanOrEqual(b.x+b.width-1);
+ expect(move.y).toBeGreaterThan(b.y+b.height/2);
+ await tap(page,'e2','e4');
+ await expect(token).toHaveAttribute('data-kind','predict');
+ await expect(token.locator('.phase-question')).toBeVisible();
+ await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
+ const guess=await token.boundingBox();
+ expect(guess.y).toBeLessThan(b.y+b.height/2);
+ await page.setViewportSize({width:320,height:680});
+ await expect(token).toBeVisible();
+ const narrowToken=await token.boundingBox(), narrowBoard=await board.boundingBox();
+ expect(narrowToken.y).toBeLessThan(narrowBoard.y);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});

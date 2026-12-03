@@ -61,6 +61,9 @@ function render(){
   $('replace-warning').hidden=!game;$('back').hidden=!game;$('back').disabled=flipping;
   if(showSetup || !game)return;
   const phase=game.phase(),outcome=game.outcome();
+  const token=$('phase-token');
+  token.dataset.kind=phase==='player'?'move':phase==='guess'?'predict':'';
+  token.hidden=!token.dataset.kind;
   const status=outcome?(outcome.kind==='mate'?(outcome.winner===game.settings().side?'won':'lost'):outcome.kind):
     (phase==='engine'||phase==='forecast')&&engineFailed?'engineError':phase==='player'&&game.inCheck()?'check':phase;
   $('phase').textContent=t(status);

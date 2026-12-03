@@ -6,7 +6,7 @@
 
 MEMORY-001: read the opening index and relevant task; consult [WORK_CHECKPOINT.md](WORK_CHECKPOINT.md) for current branch/PR and [MEMORY_PROTOCOL.md](MEMORY_PROTOCOL.md) for recovery. Historical evidence stays outside the active backlog.
 
-Current task: CHESS-003. Template-maintenance PRs are not inherited project tasks.
+Current task: CHESS-004. Template-maintenance PRs are not inherited project tasks.
 
 ## Active backlog
 
@@ -31,5 +31,12 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Status: IN_REVIEW; not merged or deployed.
 - Owner requested visual effects that follow player predictions, and a live switch between board styles.
 - Goal and acceptance: visual effects design and test plan in docs/superpowers/.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.
+
+### CHESS-004 — Move and Predict phase tokens
+- Status: IN_REVIEW; not merged or deployed.
+- Owner requested extra visual indication alongside the phase text: sword for the player move, question mark for Predict.
+- Desktop uses top/bottom placement beside the board; narrow screens show the indicator by the status. No change to chess rules.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.

@@ -66,9 +66,21 @@
         <button type="button" id="back" data-t="back" hidden></button></div>
     </form>
     <section id="game" aria-label="Chess game" hidden>
+      <div class="game-stage">
+      <div id="phase-token" class="phase-token" aria-hidden="true" hidden>
+        <svg class="phase-sword" viewBox="0 0 36 36" focusable="false">
+          <path d="M18 3l5 8v11h5v4h-8v6h-4v-6H8v-4h5V11z"/>
+          <path class="blade-edge" d="M18 8v13"/>
+        </svg>
+        <svg class="phase-question" viewBox="0 0 36 36" focusable="false">
+          <path d="M10 12a8 8 0 1 1 13.2 6.1c-2.7 2.2-5.2 2.8-5.2 6.4"/>
+          <circle cx="18" cy="30" r="1.8"/>
+        </svg>
+      </div>
       <div class="statusline"><p id="phase" data-testid="phase" role="status" tabindex="-1"></p>
         <button id="new-game" type="button" data-t="newGame"></button></div>
       <div id="board" role="group" aria-label="Chessboard"></div>
+      </div>
       <div id="stats" data-testid="score" aria-live="polite" hidden></div>
       <button id="retry" type="button" data-t="retry" hidden></button>
       <p id="match" class="muted"></p>

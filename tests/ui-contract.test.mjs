@@ -24,3 +24,9 @@ test('style toggle and non-interactive prediction rain entry points exist',async
  assert.match(html,/<canvas id="prediction-rain" aria-hidden="true"/);
  assert.match(html,/<button[^>]+id="board-style"/);
 });
+
+test('phase token is decorative, independent of the live status text',async()=>{
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/<div id="phase-token"[^>]+aria-hidden="true"[^>]+hidden/);
+ assert.match(html,/<p id="phase"[^>]*role="status"/);
+});

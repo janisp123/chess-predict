@@ -92,3 +92,23 @@ main{position:relative;z-index:1}
 [data-board-style="grimdark"] #board .black-piece .relic-panel{stroke:#ba9471}
 [data-board-style="grimdark"] #board .black-piece .relic-light{fill:#ef8769;stroke:#170c08}
 @media(prefers-reduced-motion:reduce){#prediction-rain{display:none!important}}
+
+.game-stage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"token status" "board board";align-items:center}
+.game-stage .statusline{grid-area:status;min-width:0}
+.game-stage #board{grid-area:board}
+.phase-token{grid-area:token;display:grid;place-items:center;justify-self:start;margin-inline-end:.65rem;width:2.25rem;height:2.25rem;
+  color:#ffe09a;border:1px solid currentColor;border-radius:.55rem;background:#272117;box-shadow:0 0 12px #f4ba4e22;pointer-events:none}
+.phase-token svg{width:72%;height:72%;display:none}
+.phase-token[data-kind="move"] .phase-sword,.phase-token[data-kind="predict"] .phase-question{display:block}
+.phase-sword path{fill:currentColor}
+.phase-sword .blade-edge{fill:none;stroke:#654617;stroke-width:1.75;stroke-linecap:round}
+.phase-token[data-kind="predict"]{color:#b6edff;background:#152733;box-shadow:0 0 12px #8cd8ff22}
+.phase-question path{fill:none;stroke:currentColor;stroke-width:3.75;stroke-linecap:round}
+.phase-question circle{fill:currentColor}
+@media(min-width:64rem){
+  .game-stage{--phase-rail:clamp(3.2rem,4.2vw,4.4rem);grid-template-columns:var(--phase-rail) minmax(0,1fr) var(--phase-rail);
+    grid-template-areas:"status status status" ". board token"}
+  .phase-token{justify-self:center;width:calc(var(--phase-rail) - .55rem);height:calc(var(--phase-rail) - .55rem);margin-inline-end:0}
+  .phase-token[data-kind="move"]{align-self:end;margin-block-end:.3rem}
+  .phase-token[data-kind="predict"]{align-self:start;margin-block-start:.3rem}
+}

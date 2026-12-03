@@ -94,3 +94,6 @@ Owner requested a larger board and a head-to-head opponent prediction contest. E
 
 ## 2026-12-03 — CHESS-003 STARTED (dot)
 Owner requested prediction-driven code rain, an original grimdark board and pieces, and a live style switch. Base Chess PR #1 head 7424b2c3d98c8d5d9c94387f238061d7b8ab7f81. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-004 STARTED (dot)
+Owner requested board-side phase tokens in addition to the live status text. Inspired by a single consolidated initiative indicator, not copied graphics. Desktop sword is near player's edge during Move; question mark near the opposite edge during Predict. On small screens the same indicator sits by the status text. Hide while the AI acts or the game ends. No chess logic or deployment changes. Tests NOT RUN at start.
