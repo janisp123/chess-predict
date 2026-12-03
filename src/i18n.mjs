@@ -1,5 +1,6 @@
 export const STRINGS={
  en:{
+  speedLabel:'Speed',speedNormal:'Normal',speedSlow:'Slow',lastMove:'Last move',hideLastMove:'Hide last move',moving:'Move in progress…',
   styleLabel:'Style',styleClassic:'Classic',styleGrimdark:'Grimdark',
   homeLink:'Back to paegle.dev',emailLink:'Email',
   largeBoard:'Bigger board',smallBoard:'Smaller board',rules:'Rules',rulesTitle:'How to play Predict',closeRules:'Close',
@@ -25,6 +26,7 @@ export const STRINGS={
   q:'Queen',r:'Rook',b:'Bishop',n:'Knight',p:'Pawn',k:'King'
  },
  lv:{
+  speedLabel:'Ātrums',speedNormal:'Parasts',speedSlow:'Lēns',lastMove:'Pēdējais gājiens',hideLastMove:'Paslēpt pēdējo gājienu',moving:'Notiek gājiens…',
   styleLabel:'Stils',styleClassic:'Klasisks',styleGrimdark:'Drūms',
   homeLink:'Atpakaļ uz paegle.dev',emailLink:'E-pasts',
   largeBoard:'Lielāks galds',smallBoard:'Mazāks galds',rules:'Noteikumi',rulesTitle:'Kā spēlēt prognožu režīmā',closeRules:'Aizvērt',
@@ -50,6 +52,7 @@ export const STRINGS={
   q:'Dāma',r:'Tornis',b:'Laidnis',n:'Zirgs',p:'Bandinieks',k:'Karalis'
  },
  ru:{
+  speedLabel:'Скорость',speedNormal:'Обычная',speedSlow:'Медленная',lastMove:'Последний ход',hideLastMove:'Скрыть последний ход',moving:'Выполняется ход…',
   styleLabel:'Стиль',styleClassic:'Классический',styleGrimdark:'Мрачный',
   homeLink:'Назад на paegle.dev',emailLink:'Электронная почта',
   largeBoard:'Увеличить доску',smallBoard:'Уменьшить доску',rules:'Правила',rulesTitle:'Как играть в режиме прогноза',closeRules:'Закрыть',

@@ -5,10 +5,13 @@ import {loadPreferences,savePreferences,loadGame,saveGame,PALETTE} from './prefe
 import {STRINGS} from './i18n.mjs';
 import {createPredictionRain} from './prediction-rain.mjs';
 import {createGrimPiece} from './pieces.mjs';
+import {boardPoint, moveTracks, SLOW_MOVE_MS} from './move-view.mjs';
 
 const $=id=>document.getElementById(id);
 const setup=$('setup'),board=$('board'),dialog=$('promotion'),gameRegion=$('game');
 const rain=createPredictionRain($('prediction-rain'));
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let travel=null, showLastMove=false;
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
 const launch=location.hash;
 const prefs=loadPreferences(storage,launch);
@@ -45,6 +48,8 @@ function render(){
   const grim=prefs.style==='grimdark';
   $('board-style').textContent=t('styleLabel')+': '+t(grim?'styleGrimdark':'styleClassic');
   $('board-style').setAttribute('aria-pressed',String(grim));
+  $('move-speed').textContent=t('speedLabel')+': '+t(prefs.speed==='slow'?'speedSlow':'speedNormal');
+  $('move-speed').setAttribute('aria-pressed',String(prefs.speed==='slow'));
   $('board-size').textContent=t(prefs.large?'smallBoard':'largeBoard');
   $('board-size').setAttribute('aria-pressed',String(prefs.large));
   $('rules-toggle').setAttribute('aria-expanded',String(!prefs.rulesClosed));
@@ -62,11 +67,11 @@ function render(){
   if(showSetup || !game)return;
   const phase=game.phase(),outcome=game.outcome();
   const token=$('phase-token');
-  token.dataset.kind=phase==='player'?'move':phase==='guess'?'predict':'';
+  token.dataset.kind=travel?'':phase==='player'?'move':phase==='guess'?'predict':'';
   token.hidden=!token.dataset.kind;
   const status=outcome?(outcome.kind==='mate'?(outcome.winner===game.settings().side?'won':'lost'):outcome.kind):
     (phase==='engine'||phase==='forecast')&&engineFailed?'engineError':phase==='player'&&game.inCheck()?'check':phase;
-  $('phase').textContent=t(status);
+  $('phase').textContent=t(travel?'moving':status);
   $('retry').hidden=!((phase==='engine'||phase==='forecast')&&engineFailed);
   const {mode,side,difficulty}=game.settings();
   const score=game.score();
@@ -90,19 +95,65 @@ function render(){
   $('match').textContent=[t(mode),t(difficulty),sideName(side)].join(' · ');
   const moves=game.history();$('moves').textContent=moves.length?t('moves')+': '+moves.slice(-16).join(' '):'';
   renderBoard(side);
+  renderLastMove(side);
 }
 function displaySquares(side){
   const ranks=side==='w'?Array.from('87654321'):Array.from('12345678');
   const columns=side==='w'?Array.from(files):Array.from(files).reverse();
   return ranks.flatMap(rank=>columns.map(file=>file+rank));
 }
+function renderLastMove(side){
+  const button=$('last-move'), arrow=$('last-move-arrow'), line=$('last-move-line');
+  const move=game.lastMove(), visible=Boolean(move)&&showLastMove&&!travel;
+  button.textContent=t(showLastMove?'hideLastMove':'lastMove');
+  button.disabled=!move||Boolean(travel);
+  button.setAttribute('aria-pressed',String(showLastMove));
+  $('last-move-detail').textContent=visible?move.from+' → '+move.to:'';
+  arrow.toggleAttribute('hidden',!visible);
+  if(!visible)return;
+  const [x1,y1]=boardPoint(move.from,side),[x2,y2]=boardPoint(move.to,side);
+  for(const [key,value] of Object.entries({x1,y1,x2,y2}))line.setAttribute(key,String(value));
+}
+function cancelTravel(){
+  const old=travel;
+  travel=null;
+  old?.animations.forEach(animation=>animation.cancel());
+  $('move-flights').replaceChildren();
+}
+function animatePlayedMove(current){
+  if(showSetup||prefs.speed!=='slow'||reducedMotion.matches||typeof Element.prototype.animate!=='function')return;
+  const move=current.lastMove(), side=current.settings().side, overlay=$('move-flights');
+  const state={destinations:new Set(),animations:[]};
+  for(const {from,to} of moveTracks(move)){
+    const piece=squareElement(from)?.querySelector('.piece');
+    if(!piece)continue;
+    const [x1,y1]=boardPoint(from,side),[x2,y2]=boardPoint(to,side);
+    const flight=el('div','move-flight');
+    flight.style.left=(x1-.5)*12.5+'%';
+    flight.style.top=(y1-.5)*12.5+'%';
+    flight.append(piece.cloneNode(true));
+    overlay.append(flight);
+    const frames=[{transform:'translate(0,0)'},{transform:'translate('+((x2-x1)*100)+'%,'+((y2-y1)*100)+'%)'}];
+    state.animations.push(flight.animate(frames,{duration:SLOW_MOVE_MS,easing:'ease-in-out',fill:'forwards'}));
+    state.destinations.add(to);
+  }
+  if(!state.animations.length)return;
+  travel=state;
+  Promise.allSettled(state.animations.map(animation=>animation.finished)).then(()=>{
+    if(travel!==state)return;
+    cancelTravel();render();void requestReply();
+  });
+}
+reducedMotion.addEventListener?.('change',()=>{
+  if(reducedMotion.matches&&travel)travel.animations.forEach(animation=>animation.finish());
+});
 function renderBoard(side){
   const positions=displaySquares(side);
   if(!focusSquare)focusSquare=positions[0];
   const hadFocus=board.contains(document.activeElement);
   const pieces=new Map(game.board().flat().filter(Boolean).map(piece=>[piece.square,piece]));
   const targets=selected?new Set(game.legal(selected).map(m=>m.slice(2,4))):new Set();
-  const interactive=['player','guess'].includes(game.phase());
+  const interactive=!travel&&['player','guess'].includes(game.phase());
   const match=game.lastMatch();
   const fragment=document.createDocumentFragment();
   positions.forEach((sq,index)=>{
@@ -110,6 +161,7 @@ function renderBoard(side){
     button.type='button';button.dataset.square=sq;button.tabIndex=sq===focusSquare?0:-1;
     button.classList.toggle('dark',(files.indexOf(sq[0])+Number(sq[1]))%2===1);
     button.classList.toggle('selected',sq===selected);button.classList.toggle('target',targets.has(sq));
+    button.classList.toggle('flight-target',travel?.destinations.has(sq)??false);
     const hit=match&&(sq===match.move.slice(0,2)||sq===match.move.slice(2,4));
     button.classList.toggle('prediction-hit',Boolean(hit));
     button.setAttribute('aria-pressed',String(sq===selected));
@@ -134,12 +186,14 @@ function persist(){
   issue=saveGame(storage,game)?null:'storageError';
 }
 function play(input){
-  if((game.phase()==='guess'?game.guess(input):game.move(input))){
-    selected=null;persist();render();void requestReply();
+  if(travel)return;
+  const isGuess=game.phase()==='guess';
+  if(isGuess?game.guess(input):game.move(input)){
+    selected=null;persist();if(!isGuess)animatePlayedMove(game);render();void requestReply();
   }
 }
 function select(square){
-  if(!game||showSetup||!['player','guess'].includes(game.phase()))return;
+  if(!game||travel||showSetup||!['player','guess'].includes(game.phase()))return;
   focusSquare=square;
   if(selected===square){selected=null;render();return;}
   if(selected){
@@ -150,7 +204,7 @@ function select(square){
   selected=game.legal(square).length?square:null;render();
 }
 async function requestReply(){
-  if(!game||!['engine','forecast'].includes(game.phase())||activeSearch||engineFailed)return;
+  if(!game||travel||showSetup||!['engine','forecast'].includes(game.phase())||activeSearch||engineFailed)return;
   const phase=game.phase();
   const current=game,controller=new AbortController();activeSearch=controller;
   try {
@@ -158,7 +212,7 @@ async function requestReply(){
       makeWorker:()=>new Worker(workerAsset),signal:controller.signal});
     if(game!==current||controller.signal.aborted)return;
     if(game.phase()!==phase||!(phase==='forecast'?game.forecast(move):game.reply(move)))throw new Error('Rejected illegal or stale engine output');
-    persist();
+    persist();if(phase==='engine')animatePlayedMove(game);
   } catch {
     if(game===current&&!controller.signal.aborted)engineFailed=true;
   } finally{
@@ -177,18 +231,20 @@ async function start(){
     await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?200:750));
     chosen=toss[0]%2?'b':'w';coin=chosen;flipping=false;
   }
-  activeSearch?.abort();activeSearch=null;
+  activeSearch?.abort();activeSearch=null;cancelTravel();showLastMove=false;
   game=createGame({mode:data.get('mode'),side:chosen,difficulty:data.get('difficulty')});
   engineFailed=false;selected=null;focusSquare=null;showSetup=false;
   persist();render();$('phase').focus();void requestReply();
 }
 setup.addEventListener('submit',event=>{event.preventDefault();void start();});
-$('new-game').addEventListener('click',()=>{selected=null;showSetup=true;render();setup.querySelector('input:checked')?.focus();});
-$('back').addEventListener('click',()=>{showSetup=false;render();$('new-game').focus();});
+$('new-game').addEventListener('click',()=>{selected=null;showSetup=true;cancelTravel();render();setup.querySelector('input:checked')?.focus();});
+$('back').addEventListener('click',()=>{showSetup=false;render();$('new-game').focus();void requestReply();});
 $('retry').addEventListener('click',()=>{engineFailed=false;render();$('phase').focus();void requestReply();});
 $('theme').addEventListener('click',()=>{
   const keys=Object.keys(PALETTE);prefs.color=keys[(keys.indexOf(prefs.color)+1)%keys.length];savePreferences(storage,prefs);render();
 });
+$('move-speed').addEventListener('click',()=>{prefs.speed=prefs.speed==='slow'?'normal':'slow';savePreferences(storage,prefs);render();});
+$('last-move').addEventListener('click',()=>{if(!travel&&game?.lastMove()){showLastMove=!showLastMove;render();}});
 $('board-style').addEventListener('click',()=>{prefs.style=prefs.style==='grimdark'?'classic':'grimdark';savePreferences(storage,prefs);render();});
 $('board-size').addEventListener('click',()=>{prefs.large=!prefs.large;savePreferences(storage,prefs);render();});
 function setRules(closed){

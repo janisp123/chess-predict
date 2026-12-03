@@ -197,3 +197,57 @@ test('a sword marks Move and a question mark marks Predict without taking board 
  expect(narrowToken.y).toBeLessThan(narrowBoard.y);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('slow mode animates both moves for 2s and only then gives control back',async({page})=>{
+ await page.route('**/engine/stockfish-19-lite-single.js',route=>route.fulfill({
+  contentType:'text/javascript',body:`onmessage=({data})=>{
+    if(data==='uci')postMessage('uciok');if(data==='isready')postMessage('readyok');
+    if(data.startsWith('go '))postMessage('bestmove e7e5');
+  };`
+ }));
+ await page.goto('/');
+ await page.getByLabel('Classic chess').check();
+ await page.getByRole('button',{name:'Speed: Normal'}).click();
+ await page.getByRole('button',{name:'Start game'}).click();
+ await tap(page,'e2','e4');
+ const flights=page.locator('#move-flights .move-flight');
+ await expect(flights).toHaveCount(1);
+ expect(await flights.evaluate(x=>x.getAnimations()[0].effect.getTiming().duration)).toBe(2000);
+ await expect(page.getByTestId('phase')).toHaveText('Move in progress…');
+ await page.locator('[data-square=d2]').dispatchEvent('click');await page.locator('[data-square=d4]').dispatchEvent('click');
+ expect(JSON.parse(await saved(page)).events).toEqual([['p','e2e4']]);
+ await expect.poll(async()=>JSON.parse(await saved(page)).events.length).toBe(2);
+ await expect(flights).toHaveCount(1);
+ expect(await flights.evaluate(x=>x.getAnimations()[0].effect.getTiming().duration)).toBe(2000);
+ await expect(page.getByTestId('phase')).toHaveText('Your move.',{timeout:5500});
+ await expect(flights).toHaveCount(0);
+ await page.getByRole('button',{name:'Last move',exact:true}).click();
+ await expect(page.locator('#last-move-line')).toHaveAttribute('y1','1.5');
+ await expect(page.locator('#last-move-line')).toHaveAttribute('y2','3.5');
+ await page.reload();await expect(page.getByRole('button',{name:'Speed: Slow'})).toBeVisible();
+ await expect(flights).toHaveCount(0);
+});
+
+test('Slow honors reduced motion and Last move points the right way for Black',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify({version:1,mode:'classic',side:'b',difficulty:'normal',events:[['a','e2e4']]})));
+ await page.goto('/');await page.getByRole('button',{name:'Speed: Normal'}).click();
+ await page.getByRole('button',{name:'Last move',exact:true}).click();
+ await expect(page.locator('#last-move-line')).toHaveAttribute('x1','3.5');
+ await expect(page.locator('#last-move-line')).toHaveAttribute('y2','3.5');
+ await tap(page,'e7','e5');await expect(page.locator('#move-flights .move-flight')).toHaveCount(0);
+ expect(JSON.parse(await saved(page)).events).toContainEqual(['p','e7e5']);
+});
+
+test('Predict waits for player animation and a guess before playing the reply',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify({version:1,mode:'predict',side:'w',difficulty:'normal',events:[]})));
+ await page.goto('/');await page.getByRole('button',{name:'Speed: Normal'}).click();
+ await tap(page,'e2','e4');
+ await expect(page.getByTestId('phase')).toHaveText('Move in progress…');
+ await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.',{timeout:5500});
+ await expect(page.locator('#phase-token')).toHaveAttribute('data-kind','predict');
+ expect(JSON.parse(await saved(page)).events).toEqual([['p','e2e4']]);
+ await page.getByRole('button',{name:'Last move',exact:true}).click();
+ await expect(page.locator('#last-move-line')).toHaveAttribute('y1','6.5');
+ await expect(page.locator('#last-move-line')).toHaveAttribute('y2','4.5');
+});

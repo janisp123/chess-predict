@@ -112,3 +112,28 @@ main{position:relative;z-index:1}
   .phase-token[data-kind="move"]{align-self:end;margin-block-end:.3rem}
   .phase-token[data-kind="predict"]{align-self:start;margin-block-start:.3rem}
 }
+
+.game-stage #board-shell{grid-area:board;position:relative;width:min(100%,31rem);margin-inline:auto;container-type:inline-size}
+.game-stage #board{width:100%;margin:0}
+.large-board .game-stage #board-shell{width:min(100%,56rem,max(31rem,calc(100dvh - 10.5rem)))}
+.large-board .game-stage #board{width:100%}
+.game-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+#last-move-arrow,#move-flights{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
+#last-move-arrow{z-index:2;opacity:.8}
+#last-move-line{stroke:#ffd76e;stroke-width:.18;stroke-linecap:round}
+#last-move-arrowhead path{fill:#ffd76e}
+#move-flights{z-index:3}
+.move-flight{position:absolute;display:grid;place-items:center;width:12.5%;height:12.5%}
+#board .flight-target .piece{visibility:hidden}
+#board-shell .move-flight .piece{font-family:'DejaVu Sans','Segoe UI Symbol','Noto Sans Symbols 2',serif;font-size:clamp(1.25rem,8vw,2.9rem);line-height:1;text-shadow:0 1px 2px #17201c}
+.large-board #board-shell .move-flight .piece{font-size:clamp(1.25rem,8.5cqw,5rem)}
+#board-shell .move-flight .white-piece{color:#fff;-webkit-text-stroke:.38px #161d1a}
+#board-shell .move-flight .black-piece{color:#101714;-webkit-text-stroke:.48px #e6efe9}
+[data-board-style="grimdark"] #board-shell .move-flight .relic{width:93%;height:93%;filter:drop-shadow(0 1px 1px #000);-webkit-text-stroke:0}
+[data-board-style="grimdark"] #board-shell .move-flight .relic-shell{fill:#dfd3b3;stroke:#201d18;stroke-width:2.1;stroke-linejoin:round}
+[data-board-style="grimdark"] #board-shell .move-flight .relic-panel{fill:none;stroke:#544739;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+[data-board-style="grimdark"] #board-shell .move-flight .relic-light{fill:#6c4024;stroke:#292016;stroke-width:.7}
+[data-board-style="grimdark"] #board-shell .move-flight .black-piece .relic-shell{fill:#27272c;stroke:#dac38e}
+[data-board-style="grimdark"] #board-shell .move-flight .black-piece .relic-panel{stroke:#ba9471}
+[data-board-style="grimdark"] #board-shell .move-flight .black-piece .relic-light{fill:#ef8769;stroke:#170c08}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}

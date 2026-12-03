@@ -13,7 +13,7 @@ export function createGame(settings, {legacy=false}={}) {
   const chess = new Chess(), events = [];
   const duel = mode === 'predict' && !legacy;
   let rain=INITIAL_RAIN;
-  let pending = null, afterPlayer = false, prediction = null, match = null;
+  let pending = null, afterPlayer = false, prediction = null, match = null, lastMove=null;
   const duelStats = {
     player:{correct:0,attempts:0,last:null},
     ai:{correct:0,attempts:0,last:null}
@@ -51,6 +51,7 @@ export function createGame(settings, {legacy=false}={}) {
     } else {
       if (phase() !== (kind === 'p' ? 'player' : 'engine')) return false;
       chess.move(legal);
+      lastMove={from:legal.from,to:legal.to,flags:legal.flags};
       match = null;
       if (kind === 'p') {
         afterPlayer = true;
@@ -88,7 +89,7 @@ export function createGame(settings, {legacy=false}={}) {
   return {
     move: input=>apply('p',input), guess: input=>apply('g',input), reply: input=>apply('a',input),
     legal: square=>chess.moves({verbose:true}).filter(m=>!square||m.from===square).map(uci),
-    forecast: input=>apply('f',input), duelScore, lastMatch:()=>match&&{...match}, rainLevel:()=>rain.level,
+    forecast: input=>apply('f',input), duelScore, lastMatch:()=>match&&{...match}, rainLevel:()=>rain.level, lastMove:()=>lastMove&&{...lastMove},
     phase, outcome, turn:()=>chess.turn(), inCheck:()=>chess.inCheck(), board:()=>chess.board(),
     settings:()=>({mode,side,difficulty}), score:()=>({...stats}),
     pendingGuess:()=>pending,

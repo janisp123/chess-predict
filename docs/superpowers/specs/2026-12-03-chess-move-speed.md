@@ -1,0 +1,2 @@
+# Chess move pacing and last move
+Normal applies moves without animation. Slow shows each actual move by either side as a two-second glide. Predictions are not moves and aren't animated. The next phase waits for the glide; reduced motion uses instant transitions. Resuming a save does not replay the animation. One button toggles an arrow over the last actual move, regardless of side, following the board orientation. Both controls work without changing the saved match. No production changes.

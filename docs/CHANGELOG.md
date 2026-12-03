@@ -97,3 +97,6 @@ Owner requested prediction-driven code rain, an original grimdark board and piec
 
 ## 2026-12-03 — CHESS-004 STARTED (dot)
 Owner requested board-side phase tokens in addition to the live status text. Inspired by a single consolidated initiative indicator, not copied graphics. Desktop sword is near player's edge during Move; question mark near the opposite edge during Predict. On small screens the same indicator sits by the status text. Hide while the AI acts or the game ends. No chess logic or deployment changes. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-005 STARTED (dot)
+Owner requested exactly Normal and Slow, two-second movement by both sides in Slow, and a last-move arrow. Base Chess PR #1 f6124c357fee888963ade17ad33b6bd9bdd97c57; not deployed. Test phase sequencing, preference persistence, orientation, and reduced motion.
