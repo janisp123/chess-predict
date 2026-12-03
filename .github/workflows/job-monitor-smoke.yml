@@ -1,0 +1,90 @@
+name: Job monitor smoke
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/job_monitor.py'
+      - 'tests/job_monitor_fixture.py'
+      - '.github/actions/job-monitor-tick/**'
+      - '.github/workflows/job-monitor-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [healthy, overdue, failed]
+    env:
+      MONITOR_LABEL: smoke-${{ matrix.scenario }}
+      SCENARIO: ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Start synthetic supervised job
+        run: python3 tools/job_monitor.py start "$MONITOR_LABEL" 65 -- python3 tests/job_monitor_fixture.py "$SCENARIO"
+      - id: t0
+        uses: ./.github/actions/job-monitor-tick
+        with:
+          label: ${{ env.MONITOR_LABEL }}
+          wait-seconds: '0'
+      - id: t1
+        if: ${{ steps.t0.outputs.done != 'true' }}
+        uses: ./.github/actions/job-monitor-tick
+        with:
+          label: ${{ env.MONITOR_LABEL }}
+          wait-seconds: '10'
+      - id: t2
+        if: ${{ steps.t0.outputs.done != 'true' && steps.t1.outputs.done != 'true' }}
+        uses: ./.github/actions/job-monitor-tick
+        with:
+          label: ${{ env.MONITOR_LABEL }}
+          wait-seconds: '10'
+      - id: t3
+        if: ${{ steps.t0.outputs.done != 'true' && steps.t1.outputs.done != 'true' && steps.t2.outputs.done != 'true' }}
+        uses: ./.github/actions/job-monitor-tick
+        with:
+          label: ${{ env.MONITOR_LABEL }}
+          wait-seconds: '10'
+      - id: t4
+        if: ${{ steps.t0.outputs.done != 'true' && steps.t1.outputs.done != 'true' && steps.t2.outputs.done != 'true' && steps.t3.outputs.done != 'true' }}
+        uses: ./.github/actions/job-monitor-tick
+        with:
+          label: ${{ env.MONITOR_LABEL }}
+          wait-seconds: '10'
+      - id: t5
+        if: ${{ steps.t0.outputs.done != 'true' && steps.t1.outputs.done != 'true' && steps.t2.outputs.done != 'true' && steps.t3.outputs.done != 'true' && steps.t4.outputs.done != 'true' }}
+        uses: ./.github/actions/job-monitor-tick
+        with:
+          label: ${{ env.MONITOR_LABEL }}
+          wait-seconds: '10'
+      - id: t6
+        if: ${{ steps.t0.outputs.done != 'true' && steps.t1.outputs.done != 'true' && steps.t2.outputs.done != 'true' && steps.t3.outputs.done != 'true' && steps.t4.outputs.done != 'true' && steps.t5.outputs.done != 'true' }}
+        uses: ./.github/actions/job-monitor-tick
+        with:
+          label: ${{ env.MONITOR_LABEL }}
+          wait-seconds: '10'
+      - name: Assert expected completion and fail-closed result
+        run: |
+          set -eu
+          if [ "$SCENARIO" = healthy ]; then
+            python3 tools/job_monitor.py finish "$MONITOR_LABEL"
+          else
+            if python3 tools/job_monitor.py finish "$MONITOR_LABEL"; then
+              echo "unexpected success"; exit 1
+            fi
+          fi
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          state=json.loads((Path(os.environ["RUNNER_TEMP"])/("job-monitor-"+os.environ["MONITOR_LABEL"])/"state.json").read_text())
+          expected={"healthy":"passed","overdue":"overdue","failed":"failed"}[os.environ["SCENARIO"]]
+          assert state["result"] == expected, state
+          if expected == "failed": assert state["exit_code"] == 7
+          if expected == "passed": assert state["stage"] == "phase-two"
+          print("JOB_MONITOR_SMOKE_PASS", expected)
+          PY

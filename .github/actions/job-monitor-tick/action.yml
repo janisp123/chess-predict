@@ -1,0 +1,26 @@
+name: Publish job monitor snapshot
+description: Read bounded metadata from the supervisor and publish a tiny immutable artifact
+inputs:
+  label:
+    required: true
+  wait-seconds:
+    required: true
+outputs:
+  done:
+    value: ${{ steps.snapshot.outputs.done }}
+runs:
+  using: composite
+  steps:
+    - id: snapshot
+      shell: bash
+      env:
+        MONITOR_LABEL: ${{ inputs.label }}
+        MONITOR_WAIT: ${{ inputs.wait-seconds }}
+      run: python3 tools/job_monitor.py tick "$MONITOR_LABEL" "$MONITOR_WAIT"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: ${{ steps.snapshot.outputs.name }}
+        path: ${{ steps.snapshot.outputs.path }}
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0

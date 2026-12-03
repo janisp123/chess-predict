@@ -1,0 +1,83 @@
+# Changelog — verified completed work
+
+No project implementation completed yet. When a task is finished, record exact commit/PR, files, tests (PASS/FAIL/NOT RUN) and verified integration. Preserve older entries rather than overwriting history.
+
+## 2026-11-18 — Owner command convention for cross-agent resumes (chat; documentation only)
+
+Added **continue** (read/plan/ask approval), **continue and implement** (resume only within previously approved scope) and **check status** (read-only), and recorded PRO-004. New projects inherit the same rule. No application code or release work is included.
+
+## 2026-11-29 — TEMPLATE-002 STARTED (chat)
+
+Owner approved modernization of the shared template: safe approved-task resumption, checked merge authorization, automation and portability rules. Baseline `c4853de8259c238760ea1c96a3969167f4b85d96`. Existing action-pinning PR #3 is separate. Private repository has no protected main; ruleset read returned upgrade required. Tests: NOT RUN. Status: branch work, not merged.
+
+### TEMPLATE-002 — review branch implementation (chat)
+
+Updated generic rules, protocol, decisions, setup, README and PR checklist. No workflows/code/settings changes. Existing action-pinning PR #3 remains separate. Final-head CI and merge not yet verified.
+
+## 2026-11-29 — CONTINUOUS-001 STARTED (chat)
+
+Owner approved continuous execution of authorized work; baseline cc6d217dd415f8f397c1a4d1d6e34ab790f2d055. No changes to security gates. Tests: NOT RUN at start.
+
+## 2026-11-29 — CODEX-001 STARTED (chat)
+
+Owner approved Codex as last resort. Baseline `2b3842347f88d6b01696d5bfb6e7bba7f18bbb75`. Documentation-only operating rule; no security or release-gate changes. Tests NOT RUN at start.
+
+### CODEX-001 — candidate (chat)
+
+Updated AGENTS, shared protocol and decisions. Existing gates preserved. Final-head CI pending.
+
+## 2026-11-29 — HANDOFF-001 STARTED (chat)
+
+Owner approved GitHub-based agent communication and short check/ask commands. Baseline 960a6f1a032840966a18d666f618cdc504ca9ee2. Documentation and structural validation only; preserve existing authority, release gates, usage control and single backlog. No new automation, credentials, server or billing changes. Tests NOT RUN at start.
+
+### HANDOFF-001 candidate (chat)
+
+Added common check/ask/reply commands, single-thread message format, on-demand activation and attribution/revision/duplicate/authorization safeguards. No second backlog or triggers. Structural CI pending; command interpretation is documented behavior, not automated enforcement.
+
+## 2026-11-29 — HANDOFF-001 simplification STARTED (chat)
+
+Owner supersedes the earlier communication shortcuts with CC, AC and R only. Baseline 6cb16afba322858adb99f22616c645644595f871. R strictly review-only except posting its answer. Documentation only; no automatic agent activation, permission, spending or live changes. Tests NOT RUN at start.
+
+### HANDOFF-001 simplification candidate (chat)
+
+Replaced earlier communication shortcuts with CC, AC, R; optional agent name is not a new command. AC queues questions for other agents, without activation. R cannot implement even previously approved tasks; only permitted write is the answer in its GitHub thread. Existing C/S/M/RO and pause controls unchanged. CI pending.
+
+## 2026-11-30 — NEXT-ACTION-001 STARTED (chat)
+
+Owner approved universal explicit next-action reporting for Chat, Work and Codex. Baseline 908bb9e3a9a7d558d3342332614b37f86e174818. Documentation only; no runtime, permission, workflow or deployment changes. Tests NOT RUN at start.
+
+### NEXT-ACTION-001 candidate (chat)
+
+Added identical shared protocol rule, AGENTS pointer and approved decision. No extra commands, permissions or automation. Structural CI pending. Existing project copies need checked propagation; open implementation PRs must reconcile updated shared rules before merge.
+
+- 2026-11-30 — STARTED HANDOFF-001 (cw, Owner request). Baseline a9f1e4b903f98463141ab6a8bcd693ab242ed9f3. Update role instructions and shared protocol for complete comment catch-up and correctly threaded responses.
+
+## 2026-11-30 — JOB-MONITOR-001 STARTED (chat)
+
+Owner approved reusable long-job monitoring. Baseline 2257ce1ee777b25ed6279b6b051d241355b8cd96. Build runner-only supervisor, explicit phase deadlines, bounded metadata snapshots via official pinned GitHub artifact upload, read-only connector verification and synthetic healthy/stalled/failure tests. No server changes, repository-write permission, new subscription or trigger of current #40 VM. Tests NOT RUN.
+
+### JOB-MONITOR-001 candidate (chat)
+
+Added hosted-only supervisor, phase deadlines, immutable one-day artifacts through pinned official action, synthetic healthy/overdue/failed workflow and adoption documentation. CI and live artifact visibility unverified. Server and existing repos still need checked adoption; no changes to running VM.
+
+
+## 2026-11-30 — NOTIFY-001 STARTED (chat)
+
+Owner requested no routine mentions or notification spam; notify only meaningful completion after a wait or required owner action. Documentation only; no new activation, subscriptions, credentials or settings changes. Baseline ab86d2d4816c18e4511ac06be785e4cfbf8c1ae6. Tests NOT RUN at start.
+
+### NOTIFY-001 candidate (chat)
+
+Shared instructions updated; no notification mechanism or settings changed. Structural CI pending.
+
+
+## 2026-11-30 — JOB-MONITOR-001 progress reporting STARTED (chat)
+
+Owner approved phase-by-phase S reports for long tests, including completed/current/pending phases, heartbeat, progress indicator and refresh control when supported. Baseline 70c285a64f7c24a37152742cc8fd325bb8d6f1ea. Documentation only; no CI runtime, permissions, notification or VPS changes. Structural checks NOT RUN at start.
+
+### JOB-MONITOR-001 progress reporting candidate (chat)
+
+Standard S phase checklist and progress display documented, with evidence and uncertainty rules. No runtime changes. Structural CI pending.
+
+## 2026-11-30 — MEMORY-001 STARTED (chat)
+
+Owner approved shared memory upgrade for template and repositories. Baseline 9da8508964efe12442f240656f23a2e12e75bc4e. Candidate: repository identity, compact startup, current checkpoints, branch discovery, concurrency and Git fallback. No runtime, permissions, subscriptions or deployment changes. Final checks and fresh-session acceptance NOT RUN.
