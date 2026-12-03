@@ -1,0 +1,7 @@
+# Prediction duel and larger board
+
+New Predict games are head-to-head. The player guesses the AI’s exact next legal move (including promotion) before the AI searches for its reply. The AI forecasts the player's exact next legal move from the board and chosen difficulty before player input is enabled. Its forecast is not shown until after the player moves. Score one per exact match; compare total correct guesses at match end, not the chess outcome. Equal totals are a prediction draw. There is no streak bonus in the new contest. Either side can predict the opening move when it is the other side's turn.
+
+After a correct guess, show a named result and mark the move’s origin/destination with a visible check glyph as well as an outline. Track correctness, attempts and the two results separately from the chess score. Classic and existing saved legacy games keep their rules; start a new Predict game to play the duel. Locale/theme changes leave the game intact. Bigger board toggles a roomier board and pieces where the viewport allows, stores the choice on this browser, and never resets play. No backend, account, DNS or production changes.
+
+Show a concise rules panel by default, beside the game on wide screens and above it on narrow displays. Localized controls close/reopen it without changing the game, and dismissal is remembered in the same browser. Explain that Predict requires guessing the opposing piece and destination before the AI moves and the contest counts exact matches; Classic needs no guesses.

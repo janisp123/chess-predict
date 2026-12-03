@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame, restoreGame} from '../src/game.mjs';
 
-const game = (mode='predict',side='w') => createGame({mode,side,difficulty:'normal'});
+const game = (mode='predict',side='w') => createGame({mode,side,difficulty:'normal'},{legacy:true});
 test('turns and legal moves, including unscored AI opening when player is Black',()=>{
   const black=game('predict','b');
   assert.equal(black.phase(),'engine'); assert.equal(black.move('e2e4'),false);

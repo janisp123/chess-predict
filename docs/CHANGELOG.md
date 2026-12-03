@@ -88,3 +88,6 @@ Owner approved design planning and implementation of first playable candidate. B
 
 ### CHESS-001 — first tested candidate (dot)
 Local application revision `48aecd8789a4da7cbb9f4120496f2ad232410691`: portable browser build, chess rules and predictions, two real engine configurations, browser-only resume, coin flip and EN/LV/RU theme controls. Python protocol PASS, Node 13/13 PASS, static build PASS, Chromium 5/5 PASS. Physical devices, production and Elo calibration NOT RUN. M/D not performed.
+
+## 2026-12-03 — CHESS-002 STARTED (dot)
+Owner requested a larger board and a head-to-head opponent prediction contest. Existing tested Chess candidate is the base. See the duel design and implementation plan. Tests NOT RUN at start.

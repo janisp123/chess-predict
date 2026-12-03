@@ -13,3 +13,8 @@ test('all UI keys are translated in all offered languages',async()=>{
    assert.ok(Object.values(STRINGS[lang]).every(x=>x.trim().length));
  }
 });
+
+test('large-board and rules controls appear in the opening layout',async()=>{
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ for(const id of ['board-size','rules-toggle','rules-panel','rules-close']) assert.ok(html.includes('id="'+id+'"'),id);
+});

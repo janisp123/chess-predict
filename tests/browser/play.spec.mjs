@@ -5,7 +5,8 @@ test('real Normal engine, prediction resumption, separate stats, local language 
  const domain=new Set(), errors=[];
  page.on('request',req=>{if(/^https?:/.test(req.url()))domain.add(new URL(req.url()).origin)});
  page.on('pageerror',e=>errors.push(String(e)));
- await page.goto('/'); await page.getByRole('button',{name:'Start game'}).click();await tap(page,'e2','e4');
+ await page.goto('/'); await page.getByRole('button',{name:'Start game'}).click();
+ await expect(page.getByTestId('phase')).toHaveText('Your move.',{timeout:14000});await tap(page,'e2','e4');
  await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
  await page.reload();await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
  await tap(page,'e7','e5');await expect(page.getByTestId('phase')).toHaveText(/Your move/, {timeout:14000});
@@ -60,7 +61,74 @@ test('keyboard-only promotion and engine asset failure exposes Retry',async({pag
 
 test('failed save storage keeps the current game playable and warns visibly',async({page})=>{
  await page.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('Quota exceeded','QuotaExceededError');};});
- await page.goto('/');await page.getByRole('button',{name:'Start game'}).click();await tap(page,'e2','e4');
+ await page.goto('/');await page.getByRole('button',{name:'Start game'}).click();
+ await expect(page.getByTestId('phase')).toHaveText('Your move.',{timeout:14000});await tap(page,'e2','e4');
  await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
  await expect(page.locator('#notice')).toHaveText('Autosave is unavailable in this browser.');
+});
+
+test('Bigger board scales on desktop and survives a reload without touching the game',async({page})=>{
+ await page.setViewportSize({width:1640,height:1040});
+ await page.goto('/');await page.getByLabel('Classic chess').check();await page.getByRole('button',{name:'Start game'}).click();
+ const savedBefore=await saved(page), old=(await page.locator('#board').boundingBox()).width;
+ await page.getByRole('button',{name:'Bigger board'}).click();
+ const bigger=(await page.locator('#board').boundingBox()).width;
+ expect(bigger).toBeGreaterThan(old*1.35);
+ expect(await saved(page)).toBe(savedBefore);
+ await page.reload();await expect(page.getByRole('button',{name:'Smaller board'})).toHaveAttribute('aria-pressed','true');
+ expect((await page.locator('#board').boundingBox()).width).toBe(bigger);
+ await page.setViewportSize({width:360,height:720});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360);
+});
+
+test('both exact guesses score and visibly mark the move',async({page})=>{
+ await page.route('**/engine/stockfish-19-lite-single.js',route=>route.fulfill({
+   contentType:'text/javascript',
+   body:`let moves=''; onmessage=({data})=>{
+     if(data==='uci') postMessage('uciok');
+     if(data==='isready') postMessage('readyok');
+     if(data.startsWith('position')) moves=data;
+     if(data.startsWith('go ')) postMessage('bestmove '+(!moves.includes('e2e4')?'e2e4':!moves.includes('e7e5')?'e7e5':'g1f3'));
+   };`
+ }));
+ await page.goto('/');
+ await page.getByRole('button',{name:'Start game'}).click();
+ await expect(page.getByTestId('phase')).toHaveText('Your move.');
+ await expect(page.getByTestId('score')).not.toContainText('e2e4');
+ await tap(page,'e2','e4');
+ await expect(page.getByTestId('score')).toContainText('AI guessed your move');
+ await expect(page.locator('[data-square=e4]')).toHaveClass(/prediction-hit/);
+ await tap(page,'e7','e5');
+ await expect(page.getByTestId('score')).toContainText('You guessed the AI’s move');
+ await expect(page.getByTestId('score')).toContainText('You: 1 / 1');
+ await expect(page.getByTestId('score')).toContainText('AI: 1 / 1');
+ await expect(page.locator('[data-square=e5]')).toHaveClass(/prediction-hit/);
+ await page.reload();await expect(page.getByTestId('score')).toContainText('You: 1 / 1');
+ await expect(page.getByTestId('score')).toContainText('AI: 1 / 1');
+});
+
+test('rules explain Predict, translate, and can be dismissed on a small screen',async({page})=>{
+ await page.setViewportSize({width:320,height:680});
+ await page.goto('/');
+ const rules=page.getByRole('complementary',{name:'How to play Predict'});
+ await expect(rules).toContainText('select the AI’s piece');
+ await page.getByRole('button',{name:'LV',exact:true}).click();
+ await expect(page.getByRole('complementary')).toContainText('izvēlies tā figūru');
+ await page.getByRole('button',{name:'Aizvērt',exact:true}).click();
+ await expect(page.getByRole('complementary')).toBeHidden();
+ await page.reload();await expect(page.getByRole('complementary')).toBeHidden();
+ await page.getByRole('button',{name:'Noteikumi',exact:true}).click();
+ await expect(page.getByRole('complementary')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('masthead matches the homepage destinations and uses the selected locale',async({page})=>{
+ await page.setViewportSize({width:320,height:680});await page.goto('/');
+ const back=page.getByRole('link',{name:'Back to paegle.dev'});
+ await expect(back).toHaveAttribute('href','https://paegle.dev/');
+ await expect(page.getByRole('link',{name:'GitHub'})).toHaveAttribute('href','https://github.com/janisp123');
+ await expect(page.getByRole('link',{name:'Email'})).toHaveAttribute('href','mailto:janis@paegle.dev');
+ await page.getByRole('button',{name:'RU',exact:true}).click();
+ await expect(page.locator('#back-main')).toHaveAttribute('href','https://paegle.dev/ru/');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
