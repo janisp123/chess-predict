@@ -101,3 +101,9 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Acceptance: the checkmated side collapses from its king out over roughly three seconds, including the player's pieces on defeat. Show Board Victory, Board Defeat or Board Draw, with Total Victory only when the player wins both board and predictions. Predict scoring stays independent and secondary. Reduced motion skips collapse; closing the result restores the final position.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.
+
+### CHESS-016 — Wait for actual collapse before results
+- Status: IN_REVIEW; not deployed.
+- Effective Off skips the spectacle. An explicit active Effects choice lets the finale play even with OS reduced motion. For a live checkmate the result waits for visual completion and an approximately three-second minimum. Saved finals still open without replay.
+- Added by: dot (Owner report).
+- Implemented by: Not yet integrated.

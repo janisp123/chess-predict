@@ -167,8 +167,13 @@ function dismissResult(){
   clearFinale();
   $('phase').focus({preventScroll:true});
 }
+function finishWithoutMotionIfOff(){
+  if(selectedEffects()!=='off'||!finaleScene||finaleScene.ready)return;
+  clearFinale();
+  finaleScene={ready:true};
+}
 function showCollapse(loser,side){
-  const scene=finaleScene;
+  const scene=finaleScene,start=performance.now(),animations=[];
   for(const {square,delay} of collapsePlan(game.board(),loser)){
     const piece=squareElement(square)?.querySelector('.piece');
     if(!piece)continue;
@@ -181,26 +186,29 @@ function showCollapse(loser,side){
       const part=el('span','capture-part');
       part.append(piece.cloneNode(true));
       tile.append(part);
-      part.animate([
+      animations.push(part.animate([
         {transform:'translate(0,0)',opacity:1},
         {transform:'translate(0,4%) scale(1.02,.91)',opacity:1,offset:.21},
         {transform:'translate('+horizontal*.62+'%,18%) rotate('+tilt*.6+'deg)',opacity:1,offset:.54},
         {transform:'translate('+horizontal+'%,43%) rotate('+tilt+'deg) scale(.5)',opacity:0}
-      ],{delay,duration:870,fill:'both',easing:'ease-in-out'});
+      ],{delay,duration:870,fill:'both',easing:'ease-in-out'}));
     }
     const rubble=el('span','finale-rubble');
     for(let i=0;i<5;i++)rubble.append(el('i',''));
     tile.append(rubble);
-    rubble.animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)'}],
-        {delay:delay+470,duration:440,fill:'both',easing:'ease-out'});
+    animations.push(rubble.animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)'}],
+        {delay:delay+470,duration:440,fill:'both',easing:'ease-out'}));
   }
   finaleLayer.dataset.loser=loser;
   gameRegion.dataset.collapseSide=loser;
-  scene.timer=setTimeout(()=>{
+  void Promise.allSettled(animations.map(animation=>animation.finished)).then(()=>{
     if(finaleScene!==scene)return;
-    scene.ready=true;
-    render();
-  },FINALE_MS);
+    scene.timer=setTimeout(()=>{
+      if(finaleScene!==scene)return;
+      scene.ready=true;
+      render();
+    },Math.max(0,FINALE_MS-(performance.now()-start)));
+  });
 }
 function updateFinale(outcome,side,prediction){
   if(!outcome||travel||rules.open)return;
@@ -212,7 +220,7 @@ function updateFinale(outcome,side,prediction){
   resultDialog.dataset.outcome=summary.board;
   if(finaleSeen!==game){
     finaleSeen=game;
-    const animate=summary.loser&&restoredFinished!==game&&!reducedMotion.matches&&typeof Element.prototype.animate==='function';
+    const animate=summary.loser&&restoredFinished!==game&&selectedEffects()!=='off'&&typeof Element.prototype.animate==='function';
     finaleScene={ready:!animate};
     if(animate)showCollapse(summary.loser,side);
   }
@@ -452,15 +460,13 @@ $('theme').addEventListener('click',()=>{
 });
 reducedMotion.addEventListener('change',()=>{
   if(selectedEffects()==='off')clearImpacts();
-  if(reducedMotion.matches&&finaleScene&&!finaleScene.ready){
-    clearFinale();finaleScene={ready:true};
-  }
+  finishWithoutMotionIfOff();
   render();
 });
 $('move-effects').addEventListener('click',()=>{
   prefs.effects=EFFECTS[(EFFECTS.indexOf(selectedEffects())+1)%EFFECTS.length];
   prefs.effectsOverride=true;
-  clearImpacts();savePreferences(storage,prefs);render();
+  clearImpacts();finishWithoutMotionIfOff();savePreferences(storage,prefs);render();
 });
 $('move-speed').addEventListener('click',()=>{prefs.speed=prefs.speed==='slow'?'normal':'slow';savePreferences(storage,prefs);render();});
 $('last-move').addEventListener('click',()=>{if(!travel&&game?.lastMove()){showLastMove=!showLastMove;render();}});

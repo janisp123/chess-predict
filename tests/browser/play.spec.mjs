@@ -490,3 +490,25 @@ test('a saved total victory reports both wins without replaying the collapse',as
  await expect(page.locator('#result-predictions')).toHaveText('You win');
  await expect(page.locator('#finale-layer .finale-tile')).toHaveCount(0);
 });
+
+test('explicit Effects enables the finale with reduced motion and the result waits for the actual collapse',async({page})=>{
+ await page.clock.install();
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify(
+  {version:1,mode:'classic',side:'b',difficulty:'normal',events:[['a','f2f3'],['p','e7e5'],['a','g2g4']]})));
+ await page.goto('/');
+ const settings=page.locator('#move-effects');
+ await expect(settings).toHaveText('Effects: Off');
+ await settings.click();
+ await settings.click();
+ await settings.click();
+ await expect(settings).toHaveText('Effects: Both');
+ await tap(page,'d8','h4');
+ const layer=page.locator('#finale-layer');
+ await expect(layer).toHaveAttribute('data-loser','w');
+ await layer.evaluate(node=>node.getAnimations({subtree:true}).forEach(a=>a.pause()));
+ await page.clock.fastForward(3100);
+ await expect(page.locator('#result-dialog')).toBeHidden();
+ await layer.evaluate(node=>node.getAnimations({subtree:true}).forEach(a=>a.finish()));
+ await expect(page.getByRole('dialog',{name:'Board Victory'})).toBeVisible();
+});

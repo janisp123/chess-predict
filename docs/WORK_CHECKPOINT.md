@@ -1,12 +1,13 @@
 # Current working checkpoint
 
-Current task: CHESS-015 (includes CHESS-012 through CHESS-014)
+Current task: CHESS-016 (includes CHESS-012 through CHESS-015)
 
-- Repository: janisp123/chess-predict; canonical main. Draft PR #1. Live base 4bea646275f4e19a3e24ad1abcfbd32d31e16539 remains unchanged.
+- Repository: janisp123/chess-predict; canonical main. Draft PR #1. Live base e837b537006293019c0cf42b441f588490002e99 remains unchanged.
 - Reduced motion previously showed Effects: Both while silently skipping effects. Off is now shown by default when reduced motion applies; explicitly choosing an active effect opts in. Enabled Effects uses the same accent as active speed. Dust is more visible. The four local hashed favicons reuse the homepage P design and follow saved color.
 - Public CI can package exact verified same-repository Chess files, including licenses, a version marker and per-file SHA-256. No access to deployment keys or production. Private isolated route is design-only in server-infrastructure PR #71.
 - Captures shatter into three pieces and seven stone chips with a localized impact ring. Ordinary landing dust and animation speed are unchanged.
 - Board result is primary. A checkmated side collapses into material-themed rubble over three seconds; a centered dialog reports board and optional prediction result. The final position and saved data remain intact.
-- Local proof: protocol PASS; Node 33/33; archive 3/3; static build and archive PASS; browser 31/31. Physical devices NOT RUN. No merge or deploy authorized for this candidate.
+- Results wait on actual collapse animation completion when Effects is active, including explicit opt-in under reduced motion.
+- Local proof: protocol PASS; Node 33/33; archive 3/3; static build and archive PASS; browser 32/32. Physical devices NOT RUN. No merge or deploy authorized for this candidate.
 - Added by: dot (Owner request).
 - Implemented by: dot (candidate only; integration pending).

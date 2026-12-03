@@ -131,3 +131,6 @@ Owner requested that capture impacts look distinct and stronger than ordinary mo
 
 ## 2026-12-03 — CHESS-015 STARTED (dot)
 Owner requested a three-second checkmate collapse and a board-first result panel. In either theme and orientation only the checkmated side collapses. Predictions are secondary; total victory requires both wins. Keep saved games and ordinary captures unchanged. Base live draft 4bea646275f4e19a3e24ad1abcfbd32d31e16539. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-016 STARTED (dot)
+Owner reported that the result could appear without the checkmate collapse. In reduced motion, explicit active Effects settings currently enable move effects but not the finale. Match the effective Effects setting and wait for actual collapse animations to finish before the result opens. Base live e837b537006293019c0cf42b441f588490002e99. Tests NOT RUN at start.
