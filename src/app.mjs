@@ -190,19 +190,49 @@ function dustAt(square,side,piece,delay){
   });
   removeFinished(tile,animations);
 }
+function shatterAt(square,side,piece,delay,slow){
+  const tile=impactTile(square,side,'capture-crush');
+  tile.dataset.victim=piece.classList.contains('white-piece')?'light':'dark';
+  const duration=slow?SLOW_MOVE_MS*.13:380;
+  const animations=[];
+  const splits=[[-37,-31,-28],[42,-24,36],[6,33,12]];
+  for(const [x,y,angle] of splits){
+    const part=el('span','capture-part');
+    part.append(piece.cloneNode(true));
+    tile.append(part);
+    animations.push(part.animate([
+      {transform:'translate(0,0) scale(1)',opacity:1},
+      {transform:'translate(0,0) scale(1.05,.86)',opacity:1,offset:.12},
+      {transform:'translate('+x*.64+'%,'+y*.62+'%) rotate('+angle*.55+'deg)',opacity:1,offset:.63},
+      {transform:'translate('+x+'%,'+y+'%) rotate('+angle+'deg) scale(.67)',opacity:0}
+    ],{delay,duration,fill:'both',easing:'cubic-bezier(.15,.55,.3,1)'}));
+  }
+  const wave=el('span','capture-wave');
+  tile.append(wave);
+  animations.push(wave.animate([
+    {transform:'scale(.42)',opacity:0},
+    {transform:'scale(.8)',opacity:.85,offset:.2},
+    {transform:'scale(1.63)',opacity:0}
+  ],{delay,duration:290,fill:'both',easing:'ease-out'}));
+  const scatter=[[-41,-21],[-30,-39],[1,-44],[32,-38],[44,-11],[37,25],[-32,24]];
+  for(const [i,[x,y]] of scatter.entries()){
+    const chip=el('i','capture-chip');
+    tile.append(chip);
+    const edgeX=50+x,edgeY=54+y;
+    animations.push(chip.animate([
+      {left:'50%',top:'54%',transform:'scale(.42)',opacity:0},
+      {left:50+x*.53+'%',top:54+y*.53+'%',transform:'rotate('+(i*32+24)+'deg) scale(1.1)',opacity:1,offset:.23},
+      {left:50+x*.82+'%',top:54+y*.83+'%',transform:'rotate('+(i*38+46)+'deg) scale(.92)',opacity:.87,offset:.62},
+      {left:edgeX+'%',top:edgeY+'%',transform:'rotate('+(i*45+60)+'deg) scale(.36)',opacity:0}
+    ],{delay:delay+26+i*7,duration:390+i*9,fill:'both',easing:'cubic-bezier(.17,.61,.35,1)'}));
+  }
+  removeFinished(tile,animations);
+}
 function showImpacts(move,side,slow){
   const delay=slow?SLOW_MOVE_MS*.87:0;
   if(effectsEnabled('captures')&&move.captureSquare){
     const piece=squareElement(move.captureSquare)?.querySelector('.piece');
-    if(piece){
-      const crush=impactTile(move.captureSquare,side,'capture-crush');
-      crush.append(piece.cloneNode(true));
-      removeFinished(crush,[crush.animate([
-        {transform:'scale(1)',opacity:1},
-        {transform:'scale(1.2,.32)',opacity:.82,offset:.44},
-        {transform:'translateY(12%) scale(.78,.08)',opacity:0}
-      ],{delay,duration:slow?SLOW_MOVE_MS*.13:255,fill:'both',easing:'ease-out'})]);
-    }
+    if(piece)shatterAt(move.captureSquare,side,piece,delay,slow);
   }
   if(effectsEnabled('landing')){
     for(const {from,to} of moveTracks(move))dustAt(to,side,from===move.from?move.piece:'r',delay);

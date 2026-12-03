@@ -140,7 +140,17 @@ main{position:relative;z-index:1}
 .rules-cues li{display:flex;align-items:center;gap:.45rem}
 .rules-cues svg{display:block;width:1.55rem;height:1.55rem;color:var(--accent);fill:currentColor}
 .level-description{flex-basis:100%;margin:.3rem 0 0;font-size:.83rem}
-.capture-crush{transform-origin:50% 70%}
+.capture-crush{--shard:#aa7955;--shard-edge:#efd49a}
+.capture-crush[data-victim="light"]{--shard:#e2c99a;--shard-edge:#fff0ca}
+.capture-part{position:absolute;inset:0;display:grid;place-items:center}
+.capture-part:nth-child(1){clip-path:polygon(0 0,55% 0,42% 32%,56% 43%,46% 58%,0 68%)}
+.capture-part:nth-child(2){clip-path:polygon(55% 0,100% 0,100% 56%,68% 53%,46% 58%,56% 43%,42% 32%)}
+.capture-part:nth-child(3){clip-path:polygon(0 68%,46% 58%,68% 53%,100% 56%,100% 100%,0 100%)}
+.capture-wave{position:absolute;inset:22%;border:2px solid var(--shard-edge);border-radius:50%;opacity:0;box-shadow:0 0 .24rem var(--shard)}
+.capture-chip{position:absolute;width:15%;height:13%;margin:-5% 0 0 -7%;opacity:0;
+  clip-path:polygon(42% 0,100% 30%,74% 89%,13% 100%,0 39%);
+  background:linear-gradient(135deg,var(--shard-edge) 10%,var(--shard) 36%,#2d211b 100%)}
+.capture-chip:nth-of-type(even){width:11%;height:9%}
 .dust-puff{position:absolute;left:41%;top:61%;width:18%;height:16%;border-radius:50%;
   background:radial-gradient(ellipse,#f6ead3 2%,#c9ac85 39%,#8d755a55 69%,transparent 78%);
   box-shadow:0 0 .11rem #704e2766;opacity:0}

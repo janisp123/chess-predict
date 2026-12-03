@@ -89,3 +89,9 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Correct the effective Effects state, highlight the button when active, make dust easier to see, and use the colour-aware homepage P favicon.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.
+
+### CHESS-014 — Distinct shatter on captures
+- Status: IN_REVIEW; draft only, no deployment.
+- Acceptance: with capture effects active, the captured piece breaks along jagged seams and produces a short impact ring and debris. Preserve ordinary movement, effects preferences and chess input timing.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.

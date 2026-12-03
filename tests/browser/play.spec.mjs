@@ -340,7 +340,7 @@ test('main and profile links leave an active game in its tab',async({page,contex
  await expect(page.getByRole('link',{name:'Email'})).toHaveAttribute('target','_blank');
 });
 
-test('Easy persists and a Slow capture crushes the captured piece on impact',async({page})=>{
+test('Easy persists and a Slow capture shatters the captured piece on impact',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify(
   {version:1,mode:'classic',side:'w',difficulty:'easy',events:[['p','e2e4'],['a','d7d5']]})));
  await page.goto('/');
@@ -353,7 +353,10 @@ test('Easy persists and a Slow capture crushes the captured piece on impact',asy
  await tap(page,'e4','d5');
  const crush=page.locator('.capture-crush');
  await expect(crush).toHaveCount(1);
- const timing=await crush.evaluate(node=>node.getAnimations()[0].effect.getTiming());
+ await expect(crush.locator('.capture-part')).toHaveCount(3);
+ await expect(crush.locator('.capture-chip')).toHaveCount(7);
+ await expect(crush.locator('.capture-wave')).toHaveCount(1);
+ const timing=await crush.locator('.capture-part').first().evaluate(node=>node.getAnimations()[0].effect.getTiming());
  expect(timing.delay).toBeGreaterThan(1500);
  expect(timing.delay+timing.duration).toBeLessThanOrEqual(2000);
  await expect(crush).toHaveCount(0,{timeout:3500});

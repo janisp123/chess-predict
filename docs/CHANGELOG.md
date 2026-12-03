@@ -125,3 +125,6 @@ Owner requested hands-off Chess deployment using the existing GitHub-to-VPS mech
 
 ## 2026-12-03 — CHESS-013 STARTED (dot)
 Owner reported invisible landing/capture effects and requested the homepage’s adaptive P favicon on Chess. Reproduced Both being silently suppressed by reduced motion. Correct the effective indicator, keep reduced motion as default unless manually overridden, and strengthen the dust. No production changes authorized in this candidate.
+
+## 2026-12-03 — CHESS-014 STARTED (dot)
+Owner requested that capture impacts look distinct and stronger than ordinary moves. Preserve the existing glide, landing dust and settings. Add broken piece fragments and debris; keep motion optional and do not delay either speed. Base draft e6bbafca470a2bfff8e8bae27755c0657fbec291. Tests NOT RUN at start.
