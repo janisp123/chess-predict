@@ -9,11 +9,12 @@ import {loadPreferences,savePreferences,loadGame,saveGame,PALETTE,EFFECTS} from 
 import {STRINGS} from './i18n.mjs';
 import {createPredictionRain} from './prediction-rain.mjs';
 import {createGrimPiece} from './pieces.mjs';
+import {resultSummary,collapsePlan,FINALE_MS} from './finale.mjs';
 import {boardPoint, moveTracks, SLOW_MOVE_MS, pieceLanding, slowFrames} from './move-view.mjs';
 
 const $=id=>document.getElementById(id);
 const setup=$('setup'),board=$('board'),dialog=$('promotion'),gameRegion=$('game');
-const rules=$('rules-panel');
+const rules=$('rules-panel'),resultDialog=$('result-dialog'),finaleLayer=$('finale-layer');
 $('rules-sword').append($('phase-token').querySelector('.phase-sword').cloneNode(true));
 $('rules-question').append($('phase-token').querySelector('.phase-question').cloneNode(true));
 const rain=createPredictionRain($('prediction-rain'));
@@ -46,6 +47,8 @@ if(launch&&['lang','color'].some(key=>new URLSearchParams(launch.slice(1)).has(k
 }
 const restored=loadGame(storage);
 let game=restored.game??null,showSetup=!game;
+const restoredFinished=game?.outcome()?game:null;
+let finaleSeen=null,finaleScene=null;
 let issue=restored.status==='invalid'?'storedInvalid':restored.status==='unavailable'?'storageError':null;
 let selected=null,focusSquare=null,promotion=[],coin=null,flipping=false,activeSearch=null,engineFailed=false;
 const t=key=>STRINGS[prefs.lang][key];
@@ -132,6 +135,7 @@ function render(){
   const moves=game.history();$('moves').textContent=moves.length?t('moves')+': '+moves.slice(-16).join(' '):'';
   renderBoard(side);
   renderLastMove(side);
+  updateFinale(outcome,side,duel?.winner);
 }
 function displaySquares(side){
   const ranks=side==='w'?Array.from('87654321'):Array.from('12345678');
@@ -150,6 +154,72 @@ function renderLastMove(side){
   const [x1,y1]=boardPoint(move.from,side),[x2,y2]=boardPoint(move.to,side);
   for(const [key,value] of Object.entries({x1,y1,x2,y2}))line.setAttribute(key,String(value));
 }
+function clearFinale(){
+  clearTimeout(finaleScene?.timer);
+  finaleScene=null;
+  finaleLayer.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
+  finaleLayer.replaceChildren();
+  delete finaleLayer.dataset.loser;
+  delete gameRegion.dataset.collapseSide;
+}
+function dismissResult(){
+  resultDialog.close();
+  clearFinale();
+  $('phase').focus({preventScroll:true});
+}
+function showCollapse(loser,side){
+  const scene=finaleScene;
+  for(const {square,delay} of collapsePlan(game.board(),loser)){
+    const piece=squareElement(square)?.querySelector('.piece');
+    if(!piece)continue;
+    const [x,y]=boardPoint(square,side),tile=el('div','move-flight finale-tile');
+    tile.style.left=(x-.5)*12.5+'%';
+    tile.style.top=(y-.5)*12.5+'%';
+    tile.dataset.square=square;
+    finaleLayer.append(tile);
+    for(const [horizontal,tilt] of [[-21,-29],[24,33],[5,11]]){
+      const part=el('span','capture-part');
+      part.append(piece.cloneNode(true));
+      tile.append(part);
+      part.animate([
+        {transform:'translate(0,0)',opacity:1},
+        {transform:'translate(0,4%) scale(1.02,.91)',opacity:1,offset:.21},
+        {transform:'translate('+horizontal*.62+'%,18%) rotate('+tilt*.6+'deg)',opacity:1,offset:.54},
+        {transform:'translate('+horizontal+'%,43%) rotate('+tilt+'deg) scale(.5)',opacity:0}
+      ],{delay,duration:870,fill:'both',easing:'ease-in-out'});
+    }
+    const rubble=el('span','finale-rubble');
+    for(let i=0;i<5;i++)rubble.append(el('i',''));
+    tile.append(rubble);
+    rubble.animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)'}],
+        {delay:delay+470,duration:440,fill:'both',easing:'ease-out'});
+  }
+  finaleLayer.dataset.loser=loser;
+  gameRegion.dataset.collapseSide=loser;
+  scene.timer=setTimeout(()=>{
+    if(finaleScene!==scene)return;
+    scene.ready=true;
+    render();
+  },FINALE_MS);
+}
+function updateFinale(outcome,side,prediction){
+  if(!outcome||travel||rules.open)return;
+  const summary=resultSummary(outcome,side,prediction);
+  $('result-title').textContent=t(summary.title);
+  $('result-board').textContent=t(summary.board);
+  $('result-bonus').hidden=!summary.predictions;
+  $('result-predictions').textContent=summary.predictions?t(summary.predictions):'';
+  resultDialog.dataset.outcome=summary.board;
+  if(finaleSeen!==game){
+    finaleSeen=game;
+    const animate=summary.loser&&restoredFinished!==game&&!reducedMotion.matches&&typeof Element.prototype.animate==='function';
+    finaleScene={ready:!animate};
+    if(animate)showCollapse(summary.loser,side);
+  }
+  if(finaleScene?.ready&&!resultDialog.open)resultDialog.showModal();
+}
+$('result-dismiss').addEventListener('click',dismissResult);
+resultDialog.addEventListener('cancel',event=>{event.preventDefault();dismissResult();});
 function cancelTravel(){
   const old=travel;
   travel=null;
@@ -368,13 +438,13 @@ async function start(){
     await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?200:750));
     chosen=toss[0]%2?'b':'w';coin=chosen;flipping=false;
   }
-  activeSearch?.abort();activeSearch=null;cancelTravel();clearImpacts();clearPredictionCue();showLastMove=false;
+  activeSearch?.abort();activeSearch=null;cancelTravel();clearImpacts();clearFinale();clearPredictionCue();showLastMove=false;
   game=createGame({mode:data.get('mode'),side:chosen,difficulty:data.get('difficulty')});
   engineFailed=false;selected=null;focusSquare=null;showSetup=false;
   persist();render();$('phase').focus({preventScroll:true});void requestReply();
 }
 setup.addEventListener('submit',event=>{event.preventDefault();void start();});
-$('new-game').addEventListener('click',()=>{selected=null;showSetup=true;cancelTravel();clearImpacts();render();setup.querySelector('input:checked')?.focus();});
+$('new-game').addEventListener('click',()=>{selected=null;showSetup=true;cancelTravel();clearImpacts();clearFinale();render();setup.querySelector('input:checked')?.focus();});
 $('back').addEventListener('click',()=>{showSetup=false;render();$('new-game').focus();void requestReply();});
 $('retry').addEventListener('click',()=>{engineFailed=false;render();$('phase').focus({preventScroll:true});void requestReply();});
 $('theme').addEventListener('click',()=>{
@@ -382,6 +452,9 @@ $('theme').addEventListener('click',()=>{
 });
 reducedMotion.addEventListener('change',()=>{
   if(selectedEffects()==='off')clearImpacts();
+  if(reducedMotion.matches&&finaleScene&&!finaleScene.ready){
+    clearFinale();finaleScene={ready:true};
+  }
   render();
 });
 $('move-effects').addEventListener('click',()=>{

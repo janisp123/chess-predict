@@ -1,5 +1,7 @@
 export const STRINGS={
  en:{
+  totalVictory:'Total Victory',boardVictory:'Board Victory',boardDefeat:'Board Defeat',boardDraw:'Board Draw',
+  resultBoardLabel:'Board',resultPredictionsLabel:'Predictions',resultWin:'You win',resultLoss:'You lose',resultDraw:'Draw',resultViewBoard:'View final board',
   effects:'Effects',effectsBoth:'Both',effectsOff:'Off',effectsLanding:'Landing',effectsCaptures:'Captures',
   speedLabel:'Speed',speedNormal:'Normal',speedSlow:'Slow',lastMove:'Last move',hideLastMove:'Hide last move',moving:'Move in progress…',
   styleLabel:'Style',styleLight:'Light',styleDark:'Dark',
@@ -30,6 +32,8 @@ export const STRINGS={
   q:'Queen',r:'Rook',b:'Bishop',n:'Knight',p:'Pawn',k:'King'
  },
  lv:{
+  totalVictory:'Pilnīga uzvara',boardVictory:'Uzvara šahā',boardDefeat:'Zaudējums šahā',boardDraw:'Neizšķirts šahā',
+  resultBoardLabel:'Šahs',resultPredictionsLabel:'Prognozes',resultWin:'Tu uzvarēji',resultLoss:'Tu zaudēji',resultDraw:'Neizšķirts',resultViewBoard:'Apskatīt beigu pozīciju',
   effects:'Efekti',effectsBoth:'Abi',effectsOff:'Izslēgti',effectsLanding:'Piezemēšanās',effectsCaptures:'Sišana',
   speedLabel:'Ātrums',speedNormal:'Parasts',speedSlow:'Lēns',lastMove:'Pēdējais gājiens',hideLastMove:'Paslēpt pēdējo gājienu',moving:'Notiek gājiens…',
   styleLabel:'Stils',styleLight:'Gaišs',styleDark:'Tumšs',
@@ -60,6 +64,8 @@ export const STRINGS={
   q:'Dāma',r:'Tornis',b:'Laidnis',n:'Zirgs',p:'Bandinieks',k:'Karalis'
  },
  ru:{
+  totalVictory:'Полная победа',boardVictory:'Победа в шахматах',boardDefeat:'Поражение в шахматах',boardDraw:'Ничья в шахматах',
+  resultBoardLabel:'Шахматы',resultPredictionsLabel:'Прогнозы',resultWin:'Ты победил',resultLoss:'Ты проиграл',resultDraw:'Ничья',resultViewBoard:'Посмотреть итоговую позицию',
   effects:'Эффекты',effectsBoth:'Оба',effectsOff:'Выкл.',effectsLanding:'Приземление',effectsCaptures:'Взятие',
   speedLabel:'Скорость',speedNormal:'Обычная',speedSlow:'Медленная',lastMove:'Последний ход',hideLastMove:'Скрыть последний ход',moving:'Выполняется ход…',
   styleLabel:'Стиль',styleLight:'Светлый',styleDark:'Тёмный',

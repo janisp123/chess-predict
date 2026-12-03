@@ -438,3 +438,55 @@ test('the homepage P favicon follows the launch colour and saved colour',async({
  await page.reload();
  await expect(icon).toHaveAttribute('href',/favicon-green-[\w-]+\.svg$/);
 });
+
+test('a live board loss crumbles your pieces first at the king, then opens Board Defeat',async({page})=>{
+ await page.route('**/engine/stockfish-19-lite-single.js',route=>route.fulfill({
+  contentType:'text/javascript',
+  body:`onmessage=({data})=>{
+    if(data==='uci') postMessage('uciok');
+    if(data==='isready') postMessage('readyok');
+    if(data.startsWith('go ')) postMessage('bestmove d8h4');
+  };`
+ }));
+ await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify(
+  {version:2,mode:'predict',side:'w',difficulty:'normal',events:[['f','d2d4'],['p','f2f3'],['g','e7e5'],['a','e7e5'],['f','b1c3'],['p','g2g4'],['g','d8h4']]})));
+ await page.goto('/');
+ const layer=page.locator('#finale-layer');
+ await expect(layer).toHaveAttribute('data-loser','w');
+ await expect(layer.locator('.finale-tile').first()).toHaveAttribute('data-square','e1');
+ await expect(layer.locator('.finale-tile')).toHaveCount(16);
+ await expect(page.locator('#result-dialog')).toBeHidden();
+ await expect(page.getByRole('dialog',{name:'Board Defeat'})).toBeVisible({timeout:5000});
+ await expect(page.locator('#result-board')).toHaveText('You lose');
+ await expect(page.locator('#result-predictions')).toHaveText('You win');
+ await expect(layer.locator('.finale-rubble').first()).toHaveCSS('opacity','1');
+ await page.getByRole('button',{name:'View final board'}).click();
+ await expect(layer.locator('.finale-tile')).toHaveCount(0);
+ await expect(page.locator('[data-square=e1] .piece')).toBeVisible();
+});
+
+test('Black can win with the Light theme; reduced motion skips the collapse',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>{
+  localStorage.setItem('chess-predict:preferences:v1',JSON.stringify({style:'classic'}));
+  localStorage.setItem('chess-predict:active:v1',JSON.stringify(
+   {version:1,mode:'classic',side:'b',difficulty:'normal',events:[['a','f2f3'],['p','e7e5'],['a','g2g4']]}));
+ });
+ await page.goto('/');
+ await expect(page.locator('#board-style')).toHaveText('Style: Light');
+ await tap(page,'d8','h4');
+ await expect(page.getByRole('dialog',{name:'Board Victory'})).toBeVisible();
+ await expect(page.locator('#result-board')).toHaveText('You win');
+ await expect(page.locator('#finale-layer .finale-tile')).toHaveCount(0);
+});
+
+test('a saved total victory reports both wins without replaying the collapse',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify(
+  {version:2,mode:'predict',side:'b',difficulty:'normal',
+   events:[['g','f2f3'],['a','f2f3'],['f','d7d5'],['p','e7e5'],['g','g2g4'],['a','g2g4'],['f','h7h6'],['p','d8h4']]})));
+ await page.goto('/');
+ await expect(page.getByRole('dialog',{name:'Total Victory'})).toBeVisible();
+ await expect(page.locator('#result-board')).toHaveText('You win');
+ await expect(page.locator('#result-predictions')).toHaveText('You win');
+ await expect(page.locator('#finale-layer .finale-tile')).toHaveCount(0);
+});

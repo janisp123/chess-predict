@@ -97,6 +97,7 @@
         </svg>
         <div id="move-flights" aria-hidden="true"></div>
         <div id="move-impacts" aria-hidden="true"></div>
+        <div id="finale-layer" aria-hidden="true"></div>
       </div>
       </div>
       <span class="sr-only" id="last-move-detail"></span>
@@ -107,6 +108,14 @@
     </section>
       </div>
     </div>
+    <dialog id="result-dialog" aria-labelledby="result-title">
+      <h2 id="result-title"></h2>
+      <dl>
+        <div class="result-row"><dt data-t="resultBoardLabel"></dt><dd id="result-board"></dd></div>
+        <div class="result-row" id="result-bonus" hidden><dt data-t="resultPredictionsLabel"></dt><dd id="result-predictions"></dd></div>
+      </dl>
+      <button type="button" id="result-dismiss" data-t="resultViewBoard" autofocus></button>
+    </dialog>
     <dialog id="promotion" aria-labelledby="promotion-title">
       <h2 id="promotion-title" data-t="promotion"></h2>
       <div class="actions">

@@ -112,7 +112,7 @@ main{position:relative;z-index:1}
 .large-board .game-stage #board-shell{width:min(100%,56rem,max(31rem,calc(100dvh - 10.5rem)))}
 .large-board .game-stage #board{width:100%}
 .game-actions{display:flex;flex-wrap:wrap;gap:.45rem}
-#last-move-arrow,#move-flights,#move-impacts{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
+#last-move-arrow,#move-flights,#move-impacts,#finale-layer{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
 #last-move-arrow{z-index:2;opacity:.8}
 #last-move-line{stroke:#ffd76e;stroke-width:.18;stroke-linecap:round}
 #last-move-arrowhead path{fill:#ffd76e}
@@ -173,3 +173,26 @@ main{position:relative;z-index:1}
 
 /* Keep the action aligned when ordinary phase copy is screen-reader-only. */
 .statusline .game-actions{margin-inline-start:auto}
+
+/* The finale is decorative; inspecting the result restores the actual position. */
+#finale-layer{z-index:5;--rubble:#85664c;--rubble-edge:#e0bb81}
+#finale-layer[data-loser="w"]{--rubble:#b1a184;--rubble-edge:#f3e4bc}
+[data-board-style="classic"] #finale-layer[data-loser="w"]{--rubble:#bbb6a9;--rubble-edge:#fff9e6}
+[data-board-style="classic"] #finale-layer[data-loser="b"]{--rubble:#545764;--rubble-edge:#a9b0bd}
+#game[data-collapse-side="w"] #board .white-piece,#game[data-collapse-side="b"] #board .black-piece{visibility:hidden}
+.finale-rubble{position:absolute;inset:53% 11% 8%;opacity:0}
+.finale-rubble i{position:absolute;left:8%;top:48%;width:30%;height:43%;transform:rotate(-25deg);
+  clip-path:polygon(5% 29%,42% 0,95% 16%,100% 72%,54% 100%,0 87%);
+  background:linear-gradient(155deg,var(--rubble-edge),var(--rubble) 57%,#28221e 92%)}
+.finale-rubble i:nth-child(2){left:34%;top:15%;width:40%;height:64%;transform:rotate(12deg)}
+.finale-rubble i:nth-child(3){left:64%;top:46%;width:29%;height:39%;transform:rotate(33deg)}
+.finale-rubble i:nth-child(4){left:15%;top:15%;width:20%;height:30%;transform:rotate(-38deg)}
+.finale-rubble i:nth-child(5){left:75%;top:19%;width:16%;height:22%;transform:rotate(54deg)}
+#result-dialog{width:min(28rem,calc(100% - 1.5rem));padding:clamp(1rem,5vw,2rem);text-align:center;
+  border-color:var(--result-accent,var(--accent));box-shadow:0 12px 45px #000b}
+#result-dialog[data-outcome="resultLoss"]{--result-accent:#f0ab88}
+#result-dialog h2{margin:.1rem 0 1rem;color:var(--result-accent,var(--accent));font-size:clamp(1.55rem,7vw,2.4rem)}
+#result-dialog::backdrop{background:#0007}
+.result-row{display:flex;justify-content:space-between;align-items:center;gap:.45rem;padding:.65rem .25rem;border-top:1px solid var(--edge)}
+.result-row dt{color:var(--muted)}
+.result-row dd{margin:0;font-weight:720}

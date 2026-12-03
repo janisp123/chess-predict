@@ -95,3 +95,9 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Acceptance: with capture effects active, the captured piece breaks along jagged seams and produces a short impact ring and debris. Preserve ordinary movement, effects preferences and chess input timing.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.
+
+### CHESS-015 — Board-first checkmate finale
+- Status: IN_REVIEW; draft only, no deployment.
+- Acceptance: the checkmated side collapses from its king out over roughly three seconds, including the player's pieces on defeat. Show Board Victory, Board Defeat or Board Draw, with Total Victory only when the player wins both board and predictions. Predict scoring stays independent and secondary. Reduced motion skips collapse; closing the result restores the final position.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.

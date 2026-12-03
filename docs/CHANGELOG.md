@@ -128,3 +128,6 @@ Owner reported invisible landing/capture effects and requested the homepage’s 
 
 ## 2026-12-03 — CHESS-014 STARTED (dot)
 Owner requested that capture impacts look distinct and stronger than ordinary moves. Preserve the existing glide, landing dust and settings. Add broken piece fragments and debris; keep motion optional and do not delay either speed. Base draft e6bbafca470a2bfff8e8bae27755c0657fbec291. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-015 STARTED (dot)
+Owner requested a three-second checkmate collapse and a board-first result panel. In either theme and orientation only the checkmated side collapses. Predictions are secondary; total victory requires both wins. Keep saved games and ordinary captures unchanged. Base live draft 4bea646275f4e19a3e24ad1abcfbd32d31e16539. Tests NOT RUN at start.
