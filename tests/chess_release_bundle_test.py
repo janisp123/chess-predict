@@ -17,6 +17,7 @@ class ReleaseBundleTest(unittest.TestCase):
         self.root = Path(self.home.name) / "dist"
         self.root.mkdir()
         for path, content in {
+            "social/chess-predict-v1.jpg": "image fixture",
             "index.html": '<script src="/assets/index-test1234.js"></script><link href="/assets/index-test5678.css">',
             "assets/index-test1234.js": "/* app */",
             "assets/index-test5678.css": "/* styles */",
@@ -54,6 +55,13 @@ class ReleaseBundleTest(unittest.TestCase):
             pack(self.root, self.out, REV)
         extra.unlink()
         (self.root / "engine/COPYING.txt").unlink()
+        with self.assertRaises(BundleError):
+            pack(self.root, self.out, REV)
+        self.assertFalse(self.out.exists())
+
+    def test_require_the_named_social_image(self):
+        image = self.root / "social/chess-predict-v1.jpg"
+        image.rename(image.with_name("unreviewed.jpg"))
         with self.assertRaises(BundleError):
             pack(self.root, self.out, REV)
         self.assertFalse(self.out.exists())

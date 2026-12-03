@@ -11,3 +11,8 @@ Current task: CHESS-016 (includes CHESS-012 through CHESS-015)
 - Local proof: protocol PASS; Node 33/33; archive 3/3; static build and archive PASS; browser 32/32. Physical devices NOT RUN. No merge or deploy authorized for this candidate.
 - Added by: dot (Owner request).
 - Implemented by: dot (candidate only; integration pending).
+
+## CHESS-017: share preview
+- Added a static 1200×630 dark-board social image and metadata, not visible in the game UI. Vite copies the image through to the release archive.
+- If the game moves to a different domain, update the absolute share URLs in `index.html`. If replacing the art, use a new versioned filename and update the static tags, release allowlist and tests together.
+- Existing draft PR #1 only. No merge or deploy in this task.

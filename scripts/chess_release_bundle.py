@@ -8,6 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 FIXED = {
     "index.html",
+    "social/chess-predict-v1.jpg",
     "engine/stockfish-19-lite-single.js",
     "engine/stockfish-19-lite-single.wasm",
     "engine/COPYING.txt",
@@ -33,7 +34,7 @@ def collect(root):
         if path.is_symlink() or (not path.is_dir() and not path.is_file()):
             raise BundleError("build contains a link or unsupported file")
         if path.is_dir():
-            if path.relative_to(root).as_posix() not in {"assets", "engine", "notices"}:
+            if path.relative_to(root).as_posix() not in {"assets", "engine", "notices", "social"}:
                 raise BundleError("unexpected build directory")
             continue
         name = path.relative_to(root).as_posix()

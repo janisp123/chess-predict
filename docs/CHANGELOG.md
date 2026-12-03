@@ -134,3 +134,6 @@ Owner requested a three-second checkmate collapse and a board-first result panel
 
 ## 2026-12-03 — CHESS-016 STARTED (dot)
 Owner reported that the result could appear without the checkmate collapse. In reduced motion, explicit active Effects settings currently enable move effects but not the finale. Match the effective Effects setting and wait for actual collapse animations to finish before the result opens. Base live e837b537006293019c0cf42b441f588490002e99. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-017 STARTED (dot)
+Owner approved a standalone Discord/social preview image with the game's dark board. Do not change the rendered game. Baseline: checked draft `1bec05ae71e65a5a92b6eebb6f75c1bb0e4d4dd5`.
