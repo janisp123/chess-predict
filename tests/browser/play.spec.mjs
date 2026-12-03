@@ -403,3 +403,35 @@ for(const mode of ['Both','Off','Landing','Captures']){
   await expect(page.locator('.landing-dust,.capture-crush')).toHaveCount(0,{timeout:1500});
  });
 }
+
+test('Effects starts Off with reduced motion but can be deliberately enabled',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify(
+  {version:1,mode:'predict',side:'w',difficulty:'normal',events:[['p','e2e4'],['g','d7d5'],['a','d7d5']]})));
+ await page.goto('/');
+ const settings=page.locator('#move-effects');
+ await expect(settings).toHaveText('Effects: Off');
+ await expect(settings).toHaveAttribute('data-active','false');
+ await settings.click();
+ await expect(settings).toHaveText('Effects: Landing');
+ await expect(settings).toHaveAttribute('data-active','true');
+ await page.reload();
+ await expect(settings).toHaveText('Effects: Landing');
+ await expect(settings).toHaveAttribute('data-active','true');
+ await tap(page,'e4','d5');
+ await expect(page.locator('.landing-dust')).toHaveCount(1);
+ await expect(page.locator('.capture-crush')).toHaveCount(0);
+});
+
+test('the homepage P favicon follows the launch colour and saved colour',async({page})=>{
+ await page.goto('/#color=violet');
+ const icon=page.locator('link[rel=icon]');
+ await expect(icon).toHaveAttribute('href',/favicon-violet-[\w-]+\.svg$/);
+ const violet=await page.request.get(await icon.getAttribute('href'));
+ expect(violet.ok()).toBe(true);
+ expect(await violet.text()).toContain('fill="#d1a2ed"');
+ await page.locator('#theme').click();
+ await expect(icon).toHaveAttribute('href',/favicon-green-[\w-]+\.svg$/);
+ await page.reload();
+ await expect(icon).toHaveAttribute('href',/favicon-green-[\w-]+\.svg$/);
+});

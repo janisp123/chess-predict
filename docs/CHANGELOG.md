@@ -119,3 +119,9 @@ Owner also requested that the board cue disappear after five seconds, without er
 
 ## 2026-12-03 — CHESS-011 STARTED (dot)
 Owner requested more visible weight-driven landing dust and switchable landing/capture effects at either speed. Base live draft 44a4e961fbdf4a95c8bb1b28bcc29d65f208960a. Plan: persist a four-way toggle; layer transient dust and crush visuals without delaying play; keep reduced-motion support. Tests NOT RUN at start. No release authorized.
+
+## 2026-12-03 — CHESS-012 STARTED (dot)
+Owner requested hands-off Chess deployment using the existing GitHub-to-VPS mechanism. Base live draft bf891fbb1c690a4e652b46c5fae7fa724ee2ea30. Prepare a checked public build archive and a separate private, Chess-only release target. No credential, VPS, DNS or homepage change in this candidate. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-013 STARTED (dot)
+Owner reported invisible landing/capture effects and requested the homepage’s adaptive P favicon on Chess. Reproduced Both being silently suppressed by reduced motion. Correct the effective indicator, keep reduced motion as default unless manually overridden, and strengthen the dust. No production changes authorized in this candidate.

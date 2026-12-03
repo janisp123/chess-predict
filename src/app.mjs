@@ -1,4 +1,8 @@
 import './style.css';
+import iconGreen from './icons/favicon-green.svg?url&no-inline';
+import iconBlue from './icons/favicon-blue.svg?url&no-inline';
+import iconAmber from './icons/favicon-amber.svg?url&no-inline';
+import iconViolet from './icons/favicon-violet.svg?url&no-inline';
 import {createGame} from './game.mjs';
 import {findMove} from './engine.mjs';
 import {loadPreferences,savePreferences,loadGame,saveGame,PALETTE,EFFECTS} from './preferences.mjs';
@@ -32,8 +36,11 @@ function showPredictionCue(current){
   },PREDICTION_CUE_MS);
 }
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
+const favicon=document.querySelector('link[rel="icon"]');
+const icons={green:iconGreen,blue:iconBlue,amber:iconAmber,violet:iconViolet};
 const launch=location.hash;
 const prefs=loadPreferences(storage,launch);
+const selectedEffects=()=>reducedMotion.matches&&!prefs.effectsOverride?'off':prefs.effects;
 if(launch&&['lang','color'].some(key=>new URLSearchParams(launch.slice(1)).has(key))){
   history.replaceState(null,'',location.pathname+location.search);
 }
@@ -52,6 +59,7 @@ const workerAsset=new URL(import.meta.env.BASE_URL+'engine/stockfish-19-lite-sin
 function render(){
   document.documentElement.lang=prefs.lang;
   document.documentElement.dataset.color=prefs.color;
+  if(favicon.getAttribute('href')!==icons[prefs.color])favicon.setAttribute('href',icons[prefs.color]);
   document.documentElement.dataset.boardStyle=prefs.style;
   rain.update(showSetup?0:game?.rainLevel()??0,PALETTE[prefs.color]);
   document.documentElement.classList.toggle('large-board',prefs.large);
@@ -68,7 +76,9 @@ function render(){
   $('board-style').setAttribute('aria-pressed',String(grim));
   $('move-speed').textContent=t('speedLabel')+': '+t(prefs.speed==='slow'?'speedSlow':'speedNormal');
   const effectNames={both:'effectsBoth',off:'effectsOff',landing:'effectsLanding',captures:'effectsCaptures'};
-  $('move-effects').textContent=t('effects')+': '+t(effectNames[prefs.effects]);
+  const currentEffects=selectedEffects();
+  $('move-effects').textContent=t('effects')+': '+t(effectNames[currentEffects]);
+  $('move-effects').dataset.active=String(currentEffects!=='off');
   $('move-speed').setAttribute('aria-pressed',String(prefs.speed==='slow'));
   $('board-size').textContent=t(prefs.large?'smallBoard':'largeBoard');
   $('board-size').setAttribute('aria-pressed',String(prefs.large));
@@ -146,7 +156,7 @@ function cancelTravel(){
   old?.animations.forEach(animation=>animation.cancel());
   $('move-flights').replaceChildren();
 }
-const effectsEnabled=kind=>!reducedMotion.matches&&(prefs.effects==='both'||prefs.effects===kind);
+const effectsEnabled=kind=>['both',kind].includes(selectedEffects());
 function clearImpacts(){
   const layer=$('move-impacts');
   layer.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
@@ -171,11 +181,11 @@ function dustAt(square,side,piece,delay){
     const puff=el('span','dust-puff');
     tile.append(puff);
     const rise=82+(i%3)*26+weight*8;
-    const drift=direction*(90+weight*14);
+    const drift=direction*(126+weight*16);
     return puff.animate([
       {transform:'translate(0,0) scale(.5)',opacity:0},
-      {transform:'translate('+drift*.30+'%,-'+rise*.24+'%) scale(1.35)',opacity:.79,offset:.21},
-      {transform:'translate('+drift+'%,-'+rise+'%) scale('+(2+weight*.11)+')',opacity:0}
+      {transform:'translate('+drift*.30+'%,-'+rise*.24+'%) scale(1.7)',opacity:.93,offset:.21},
+      {transform:'translate('+drift+'%,-'+rise+'%) scale('+(2.4+weight*.14)+')',opacity:0}
     ],{delay:delay+(i%3)*15,duration:360+weight*11,fill:'both',easing:'ease-out'});
   });
   removeFinished(tile,animations);
@@ -340,8 +350,13 @@ $('retry').addEventListener('click',()=>{engineFailed=false;render();$('phase').
 $('theme').addEventListener('click',()=>{
   const keys=Object.keys(PALETTE);prefs.color=keys[(keys.indexOf(prefs.color)+1)%keys.length];savePreferences(storage,prefs);render();
 });
+reducedMotion.addEventListener('change',()=>{
+  if(selectedEffects()==='off')clearImpacts();
+  render();
+});
 $('move-effects').addEventListener('click',()=>{
-  prefs.effects=EFFECTS[(EFFECTS.indexOf(prefs.effects)+1)%EFFECTS.length];
+  prefs.effects=EFFECTS[(EFFECTS.indexOf(selectedEffects())+1)%EFFECTS.length];
+  prefs.effectsOverride=true;
   clearImpacts();savePreferences(storage,prefs);render();
 });
 $('move-speed').addEventListener('click',()=>{prefs.speed=prefs.speed==='slow'?'normal':'slow';savePreferences(storage,prefs);render();});

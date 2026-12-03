@@ -6,13 +6,13 @@ import {createGame} from '../src/game.mjs';
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
 test('link values are allowlisted and only override that visit',()=>{
  const s=store(); assert.ok(savePreferences(s,{lang:'lv',color:'blue'}));
- assert.deepEqual(loadPreferences(s,'#lang=ru&color=violet'),{lang:'ru',color:'violet',large:false,rulesClosed:true,style:'grimdark',speed:'normal',effects:'both'});
- assert.deepEqual(loadPreferences(s,'#lang=XX&color=url(x)'),{lang:'lv',color:'blue',large:false,rulesClosed:true,style:'grimdark',speed:'normal',effects:'both'});
- assert.deepEqual(loadPreferences(s,''),{lang:'lv',color:'blue',large:false,rulesClosed:true,style:'grimdark',speed:'normal',effects:'both'}); assert.equal(Object.keys(PALETTE).length,4);
+ assert.deepEqual(loadPreferences(s,'#lang=ru&color=violet'),{lang:'ru',color:'violet',large:false,rulesClosed:true,style:'grimdark',speed:'normal',effects:'both',effectsOverride:false});
+ assert.deepEqual(loadPreferences(s,'#lang=XX&color=url(x)'),{lang:'lv',color:'blue',large:false,rulesClosed:true,style:'grimdark',speed:'normal',effects:'both',effectsOverride:false});
+ assert.deepEqual(loadPreferences(s,''),{lang:'lv',color:'blue',large:false,rulesClosed:true,style:'grimdark',speed:'normal',effects:'both',effectsOverride:false}); assert.equal(Object.keys(PALETTE).length,4);
 });
 test('storage unavailable or malformed does not crash',()=>{
  const bad={getItem:()=>{throw new Error('denied')},setItem:()=>{throw new Error('denied')}};
- assert.deepEqual(loadPreferences(bad,''),{lang:'en',color:'green',large:false,rulesClosed:true,style:'grimdark',speed:'normal',effects:'both'});
+ assert.deepEqual(loadPreferences(bad,''),{lang:'en',color:'green',large:false,rulesClosed:true,style:'grimdark',speed:'normal',effects:'both',effectsOverride:false});
  assert.equal(loadGame(bad).status,'unavailable');
  const g=createGame({mode:'predict',side:'w',difficulty:'hard'},{legacy:true});g.move('e2e4');g.guess('e7e5');
  const s=store(); assert.equal(saveGame(bad,g),false); assert.equal(saveGame(s,g),true);

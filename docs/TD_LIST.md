@@ -82,3 +82,10 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Acceptance: heavier pieces raise more dust; the persisted Effects button cycles Both/Off/Landing/Captures; both speeds respect selection and reduced motion without delaying play.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.
+
+### CHESS-012 / CHESS-013 — Checked release bundle and visibility fixes
+- Status: IN_REVIEW; draft only, no deployment.
+- Publish a bounded public-build artifact from exact checked source, with no production credentials. Private deployment design is infrastructure PR #71.
+- Correct the effective Effects state, highlight the button when active, make dust easier to see, and use the colour-aware homepage P favicon.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.

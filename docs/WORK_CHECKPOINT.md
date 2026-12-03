@@ -1,12 +1,10 @@
 # Current working checkpoint
 
-Current task: CHESS-011
+Current tasks: CHESS-012 and CHESS-013
 
-- Repository: janisp123/chess-predict; canonical main. Draft PR #1; base matches the live `44a4e961fbdf4a95c8bb1b28bcc29d65f208960a`.
-- Visual effects layer is independent of the chess board and the two-second glide. Heavier pieces make a larger dust puff and weight-based squash. Captures briefly crush the captured piece. The local Effects preference cycles Both, Off, Landing, Captures.
-- Reduced motion suppresses the extra effects without disabling Slow. Normal does not wait for effects; play and autosave remain unchanged.
-- Known prior finding: multiple tabs can overwrite the browser autosave; unchanged.
-- Local verification: protocol PASS; Node 31/31; Chromium 26/26; static build PASS. Inspected captured impact frame.
-- Next: verify candidate checks. No merge or release authorization for this update.
+- Repository: janisp123/chess-predict; canonical main. Draft PR #1. Live base bf891fbb1c690a4e652b46c5fae7fa724ee2ea30 remains unchanged.
+- Reduced motion previously showed Effects: Both while silently skipping effects. Off is now shown by default when reduced motion applies; explicitly choosing an active effect opts in. Enabled Effects uses the same accent as active speed. Dust is more visible. The four local hashed favicons reuse the homepage P design and follow saved color.
+- Public CI can package exact verified same-repository Chess files, including licenses, a version marker and per-file SHA-256. No access to deployment keys or production. Private isolated route is design-only in server-infrastructure PR #71.
+- Local proof: protocol PASS; Node 31/31; archive 3/3; static build and archive PASS; browser 28/28. Physical devices NOT RUN. No merge or deploy authorized for this candidate.
 - Added by: dot (Owner request).
 - Implemented by: dot (candidate only; integration pending).

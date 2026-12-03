@@ -12,7 +12,7 @@ legend{color:var(--accent);padding:0 .4rem}
 button,input{font:inherit}
 input[type=radio]{accent-color:var(--accent)}
 button{min-height:44px;min-width:44px;background:#15201c;color:inherit;border:1px solid var(--edge);border-radius:.38rem;padding:.3rem .6rem;cursor:pointer}
-button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+button[aria-pressed=true],#move-effects[data-active="true"]{border-color:var(--accent);color:var(--accent)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 button:disabled,fieldset:disabled{opacity:.63;cursor:default}
 .primary{color:#0a1110;background:var(--accent);border-color:var(--accent);font-weight:700}
@@ -141,7 +141,7 @@ main{position:relative;z-index:1}
 .rules-cues svg{display:block;width:1.55rem;height:1.55rem;color:var(--accent);fill:currentColor}
 .level-description{flex-basis:100%;margin:.3rem 0 0;font-size:.83rem}
 .capture-crush{transform-origin:50% 70%}
-.dust-puff{position:absolute;left:43%;top:63%;width:14%;height:13%;border-radius:50%;
+.dust-puff{position:absolute;left:41%;top:61%;width:18%;height:16%;border-radius:50%;
   background:radial-gradient(ellipse,#f6ead3 2%,#c9ac85 39%,#8d755a55 69%,transparent 78%);
   box-shadow:0 0 .11rem #704e2766;opacity:0}
 [data-board-style="classic"] .dust-puff{
