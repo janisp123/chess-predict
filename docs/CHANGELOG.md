@@ -112,3 +112,7 @@ Owner requested icon-only normal Move/Predict cues. Base draft c11364fc2fc32efb0
 
 ## 2026-12-03 — CHESS-009 STARTED (dot)
 Owner requested beginner/casual/stronger-casual difficulties, Light/Dark names, rules over the board with phase cues, and a crushing capture animation. Base live draft de606b0324261320d613647b7c3ee9a165e05cdc. Plan: test engine selection and saves, modal pause/dismissal/localization, and capture timing; preserve Slow and reduced-motion behavior. No release authorized. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-010 STARTED (dot)
+Owner requested that correct prediction square outlines and check badges match the correctly predicted piece’s side, instead of green for both. Base draft 1da68041e1f67a644920893b4eb723793c9323ce. No scoring or release change. Tests NOT RUN at start.
+Owner also requested that the board cue disappear after five seconds, without erasing scores.

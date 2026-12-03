@@ -97,13 +97,50 @@ test('both exact guesses score and visibly mark the move',async({page})=>{
  await expect(page.getByTestId('score')).not.toContainText('e2e4');
  await tap(page,'e2','e4');
  await expect(page.getByTestId('score')).toContainText('AI guessed your move');
- await expect(page.locator('[data-square=e4]')).toHaveClass(/prediction-hit/);
+ await expect(page.locator('#board .prediction-hit')).toHaveCount(2);
+ for(const sq of ['e2','e4']){
+   const mark=page.locator('[data-square='+sq+']');
+   await expect(mark).toHaveAttribute('data-hit-side','w');
+   await expect(mark.locator('.board-hit')).toHaveCSS('background-color','rgb(244, 236, 214)');
+ }
  await tap(page,'e7','e5');
  await expect(page.getByTestId('score')).toContainText('You guessed the AI’s move');
  await expect(page.getByTestId('score')).toContainText('You: 1 / 1');
  await expect(page.getByTestId('score')).toContainText('AI: 1 / 1');
- await expect(page.locator('[data-square=e5]')).toHaveClass(/prediction-hit/);
+ await expect(page.locator('#board .prediction-hit')).toHaveCount(2);
+ for(const sq of ['e7','e5']){
+   const mark=page.locator('[data-square='+sq+']');
+   await expect(mark).toHaveAttribute('data-hit-side','b');
+   await expect(mark.locator('.board-hit')).toHaveCSS('background-color','rgb(34, 31, 31)');
+ }
  await page.reload();await expect(page.getByTestId('score')).toContainText('You: 1 / 1');
+ await expect(page.getByTestId('score')).toContainText('AI: 1 / 1');
+});
+
+test('prediction marks last five seconds without resetting on re-render or clearing the score',async({page})=>{
+ await page.clock.install();
+ await page.route('**/engine/stockfish-19-lite-single.js',route=>route.fulfill({
+  contentType:'text/javascript',
+  body:`onmessage=({data})=>{
+    if(data==='uci') postMessage('uciok');
+    if(data==='isready') postMessage('readyok');
+    if(data.startsWith('go ')) postMessage('bestmove e2e4');
+  };`
+ }));
+ await page.goto('/');await page.locator('#start').click();
+ await expect(page.getByTestId('phase')).toHaveText('Your move.');
+ await tap(page,'e2','e4');
+ const hit=page.locator('#board .prediction-hit');
+ await expect(hit).toHaveCount(2);
+ await page.clock.fastForward(3400);
+ await page.locator('#board-style').click();
+ await page.clock.fastForward(900);
+ await expect(hit).toHaveCount(2);
+ await page.clock.fastForward(900);
+ await expect(hit).toHaveCount(0);
+ await expect(page.getByTestId('score')).toContainText('AI: 1 / 1');
+ await page.reload();
+ await expect(hit).toHaveCount(0);
  await expect(page.getByTestId('score')).toContainText('AI: 1 / 1');
 });
 

@@ -15,6 +15,22 @@ $('rules-question').append($('phase-token').querySelector('.phase-question').clo
 const rain=createPredictionRain($('prediction-rain'));
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let travel=null, showLastMove=false;
+let predictionCue=null,predictionCueTimer;
+const PREDICTION_CUE_MS=5000;
+function clearPredictionCue(){
+  clearTimeout(predictionCueTimer);
+  predictionCue=null;
+}
+function showPredictionCue(current){
+  const match=current.lastMatch();
+  if(!match)return;
+  clearPredictionCue();
+  predictionCue=match;
+  predictionCueTimer=setTimeout(()=>{
+    predictionCue=null;
+    if(!showSetup&&game===current)renderBoard(current.settings().side);
+  },PREDICTION_CUE_MS);
+}
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
 const launch=location.hash;
 const prefs=loadPreferences(storage,launch);
@@ -165,7 +181,7 @@ function animatePlayedMove(current){
   travel=state;
   Promise.allSettled(state.animations.map(animation=>animation.finished)).then(()=>{
     if(travel!==state)return;
-    cancelTravel();render();void requestReply();
+    cancelTravel();showPredictionCue(current);render();void requestReply();
   });
 }
 function settleNormalMove(current){
@@ -187,7 +203,8 @@ function renderBoard(side){
   const pieces=new Map(game.board().flat().filter(Boolean).map(piece=>[piece.square,piece]));
   const targets=selected?new Set(game.legal(selected).map(m=>m.slice(2,4))):new Set();
   const interactive=!travel&&['player','guess'].includes(game.phase());
-  const match=game.lastMatch();
+  const match=predictionCue;
+  const hitSide=match?.by==='ai'?side:(side==='w'?'b':'w');
   const fragment=document.createDocumentFragment();
   positions.forEach((sq,index)=>{
     const piece=pieces.get(sq),button=el('button','square');
@@ -201,6 +218,7 @@ function renderBoard(side){
     if(!interactive)button.setAttribute('aria-disabled','true');
     button.setAttribute('aria-label',sq+': '+(piece?sideName(piece.color)+' '+t(piece.type):t('empty')));
     if(hit){
+      button.dataset.hitSide=hitSide;
       const badge=el('span','board-hit','✓');badge.ariaHidden='true';button.append(badge);
       button.setAttribute('aria-label',button.getAttribute('aria-label')+'; '+t(match.by==='player'?'youHit':'aiHit'));
     }
@@ -222,7 +240,9 @@ function play(input){
   if(travel)return;
   const isGuess=game.phase()==='guess';
   if(isGuess?game.guess(input):game.move(input)){
-    selected=null;persist();if(!isGuess)animatePlayedMove(game);render();if(!isGuess)settleNormalMove(game);void requestReply();
+    selected=null;persist();
+    if(!isGuess){animatePlayedMove(game);if(!travel)showPredictionCue(game);}
+    render();if(!isGuess)settleNormalMove(game);void requestReply();
   }
 }
 function select(square){
@@ -246,7 +266,7 @@ async function requestReply(){
       makeWorker:()=>new Worker(workerAsset),signal:controller.signal});
     if(game!==current||controller.signal.aborted)return;
     if(game.phase()!==phase||!(phase==='forecast'?game.forecast(move):game.reply(move)))throw new Error('Rejected illegal or stale engine output');
-    persist();if(phase==='engine'){played=true;animatePlayedMove(game);}
+    persist();if(phase==='engine'){played=true;animatePlayedMove(game);if(!travel)showPredictionCue(current);}
   } catch {
     if(game===current&&!controller.signal.aborted)engineFailed=true;
   } finally{
@@ -265,7 +285,7 @@ async function start(){
     await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?200:750));
     chosen=toss[0]%2?'b':'w';coin=chosen;flipping=false;
   }
-  activeSearch?.abort();activeSearch=null;cancelTravel();showLastMove=false;
+  activeSearch?.abort();activeSearch=null;cancelTravel();clearPredictionCue();showLastMove=false;
   game=createGame({mode:data.get('mode'),side:chosen,difficulty:data.get('difficulty')});
   engineFailed=false;selected=null;focusSquare=null;showSetup=false;
   persist();render();$('phase').focus({preventScroll:true});void requestReply();
