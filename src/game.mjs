@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import {advanceRain, INITIAL_RAIN} from './rain-state.mjs';
 
 const settingsOK = s => s && ['predict','classic'].includes(s.mode) &&
-  ['w','b'].includes(s.side) && ['normal','hard'].includes(s.difficulty);
+  ['w','b'].includes(s.side) && ['easy','normal','hard'].includes(s.difficulty);
 const uci = m => m.from + m.to + (m.promotion || '');
 const movePattern = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const other = side => side === 'w' ? 'b' : 'w';
@@ -52,6 +52,7 @@ export function createGame(settings, {legacy=false}={}) {
       if (phase() !== (kind === 'p' ? 'player' : 'engine')) return false;
       chess.move(legal);
       lastMove={from:legal.from,to:legal.to,flags:legal.flags,piece:legal.piece};
+      if(legal.captured)lastMove.captureSquare=legal.flags.includes('e')?legal.to[0]+legal.from[1]:legal.to;
       match = null;
       if (kind === 'p') {
         afterPlayer = true;

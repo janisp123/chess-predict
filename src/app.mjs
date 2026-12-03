@@ -9,6 +9,9 @@ import {boardPoint, moveTracks, SLOW_MOVE_MS, pieceLanding, slowFrames} from './
 
 const $=id=>document.getElementById(id);
 const setup=$('setup'),board=$('board'),dialog=$('promotion'),gameRegion=$('game');
+const rules=$('rules-panel');
+$('rules-sword').append($('phase-token').querySelector('.phase-sword').cloneNode(true));
+$('rules-question').append($('phase-token').querySelector('.phase-question').cloneNode(true));
 const rain=createPredictionRain($('prediction-rain'));
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let travel=null, showLastMove=false;
@@ -36,7 +39,6 @@ function render(){
   document.documentElement.dataset.boardStyle=prefs.style;
   rain.update(showSetup?0:game?.rainLevel()??0,PALETTE[prefs.color]);
   document.documentElement.classList.toggle('large-board',prefs.large);
-  document.documentElement.classList.toggle('rules-open',!prefs.rulesClosed);
   document.documentElement.style.setProperty('--accent',PALETTE[prefs.color]);
   document.querySelectorAll('[data-t]').forEach(node=>{node.textContent=t(node.dataset.t);});
   document.querySelectorAll('button.lang').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lang===prefs.lang)));
@@ -46,14 +48,15 @@ function render(){
   $('contact-link').setAttribute('aria-label',t('emailLink'));
   $('contact-link').title=t('emailLink');
   const grim=prefs.style==='grimdark';
-  $('board-style').textContent=t('styleLabel')+': '+t(grim?'styleGrimdark':'styleClassic');
+  $('board-style').textContent=t('styleLabel')+': '+t(grim?'styleDark':'styleLight');
   $('board-style').setAttribute('aria-pressed',String(grim));
   $('move-speed').textContent=t('speedLabel')+': '+t(prefs.speed==='slow'?'speedSlow':'speedNormal');
   $('move-speed').setAttribute('aria-pressed',String(prefs.speed==='slow'));
   $('board-size').textContent=t(prefs.large?'smallBoard':'largeBoard');
   $('board-size').setAttribute('aria-pressed',String(prefs.large));
   $('rules-toggle').setAttribute('aria-expanded',String(!prefs.rulesClosed));
-  $('rules-panel').hidden=prefs.rulesClosed;
+  if(prefs.rulesClosed&&rules.open)rules.close();
+  else if(!prefs.rulesClosed&&!rules.open)rules.showModal();
   $('new-game').hidden=showSetup||!game;
   $('theme').setAttribute('aria-label',t('theme'));$('theme').title=t('theme');
   document.querySelector('nav').setAttribute('aria-label',t('preferences'));
@@ -145,6 +148,20 @@ function animatePlayedMove(current){
     state.destinations.add(to);
   }
   if(!state.animations.length)return;
+  const captured=!reducedMotion.matches&&move.captureSquare&&squareElement(move.captureSquare)?.querySelector('.piece');
+  if(captured){
+    const [x,y]=boardPoint(move.captureSquare,side);
+    const crush=el('div','move-flight capture-crush');
+    crush.style.left=(x-.5)*12.5+'%';
+    crush.style.top=(y-.5)*12.5+'%';
+    crush.append(captured.cloneNode(true));
+    overlay.prepend(crush);
+    state.animations.push(crush.animate([
+      {transform:'scale(1)',opacity:1},
+      {transform:'scale(1.18,.34)',opacity:.78,offset:.46},
+      {transform:'translateY(12%) scale(.82,.08)',opacity:0}
+    ],{delay:SLOW_MOVE_MS*.87,duration:SLOW_MOVE_MS*.13,fill:'both',easing:'ease-out'}));
+  }
   travel=state;
   Promise.allSettled(state.animations.map(animation=>animation.finished)).then(()=>{
     if(travel!==state)return;
@@ -220,12 +237,12 @@ function select(square){
   selected=game.legal(square).length?square:null;render();
 }
 async function requestReply(){
-  if(!game||travel||showSetup||!['engine','forecast'].includes(game.phase())||activeSearch||engineFailed)return;
+  if(!prefs.rulesClosed||!game||travel||showSetup||!['engine','forecast'].includes(game.phase())||activeSearch||engineFailed)return;
   const phase=game.phase();
   const current=game,controller=new AbortController();activeSearch=controller;
   let played=false;
   try {
-    const move=await findMove({difficulty:current.settings().difficulty,moves:current.engineMoves(),
+    const move=await findMove({difficulty:current.settings().difficulty,moves:current.engineMoves(),legalMoves:current.legal(),
       makeWorker:()=>new Worker(workerAsset),signal:controller.signal});
     if(game!==current||controller.signal.aborted)return;
     if(game.phase()!==phase||!(phase==='forecast'?game.forecast(move):game.reply(move)))throw new Error('Rejected illegal or stale engine output');
@@ -266,11 +283,12 @@ $('board-style').addEventListener('click',()=>{prefs.style=prefs.style==='grimda
 $('board-size').addEventListener('click',()=>{prefs.large=!prefs.large;savePreferences(storage,prefs);render();});
 function setRules(closed){
   prefs.rulesClosed=closed;savePreferences(storage,prefs);render();
-  if(closed)$('rules-toggle').focus();else $('rules-close').focus();
+  if(closed){$('rules-toggle').focus({preventScroll:true});void requestReply();}
+  else activeSearch?.abort();
 }
 $('rules-close').addEventListener('click',()=>setRules(true));
 $('rules-toggle').addEventListener('click',()=>setRules(!prefs.rulesClosed));
-$('rules-panel').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();setRules(true);}});
+rules.addEventListener('cancel',event=>{event.preventDefault();setRules(true);});
 document.querySelectorAll('button.lang').forEach(button=>button.addEventListener('click',()=>{
   prefs.lang=button.dataset.lang;savePreferences(storage,prefs);render();
 }));

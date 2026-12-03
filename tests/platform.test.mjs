@@ -28,9 +28,9 @@ const fake=(reply='bestmove e7e5')=>{
   if(msg.startsWith('go ')&&reply) queueMicrotask(()=>this.onmessage?.({data:reply}));
  }};return obj;
 };
-test('two exact UCI strength settings and a played position, not a guess',async()=>{
- assert.deepEqual(ENGINE_RATING,{normal:1400,hard:2300});
- for(const level of ['normal','hard']) {
+test('three difficulty levels with exact UCI strength settings and a played position, not a guess',async()=>{
+ assert.deepEqual(ENGINE_RATING,{easy:1320,normal:1320,hard:1580});
+ for(const level of ['easy','normal','hard']) {
   const w=fake();
   assert.equal(await findMove({difficulty:level,moves:['e2e4'],makeWorker:()=>w}), 'e7e5');
   assert.ok(w.commands.includes('setoption name UCI_LimitStrength value true'));
@@ -52,4 +52,14 @@ test('aborted search cannot deliver a move',async()=>{
  const result=findMove({difficulty:'normal',moves:[],makeWorker:()=>w,signal:c.signal});
  c.abort(); await assert.rejects(result,{name:'AbortError'});
  assert.equal(w.terminated,1);
+});
+
+test('Easy can make an intentionally weaker legal move without starting the worker',async()=>{
+ const rolls=[0.4,0.9];
+ const move=await findMove({difficulty:'easy',moves:['e2e4'],legalMoves:['e7e5','a7a5'],
+  random:()=>rolls.shift(),makeWorker:()=>assert.fail('practice move does not start Stockfish')});
+ assert.equal(move,'a7a5');
+ const g=createGame({mode:'classic',side:'w',difficulty:'easy'}), s=store();
+ assert.equal(saveGame(s,g),true);
+ assert.equal(loadGame(s).game.settings().difficulty,'easy');
 });

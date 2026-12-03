@@ -1,12 +1,17 @@
-export const ENGINE_RATING=Object.freeze({normal:1400,hard:2300});
+export const ENGINE_RATING=Object.freeze({easy:1320,normal:1320,hard:1580});
 const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
-export function findMove({difficulty,moves,makeWorker,signal,timeout=12000}) {
+export function findMove({difficulty,moves,legalMoves,makeWorker,signal,timeout=12000,random=Math.random}) {
   return new Promise((resolve,reject)=>{
     if(!Object.hasOwn(ENGINE_RATING,difficulty)||!Array.isArray(moves)||!moves.every(m=>typeof m==='string'&&UCI.test(m))){
       reject(new Error('Invalid chess engine request'));return;
     }
     const abortError=()=>new DOMException('Search cancelled','AbortError');
     if(signal?.aborted){reject(abortError());return;}
+    // The pinned Stockfish build cannot go below 1320 UCI Elo.
+    // Easy mixes that search with occasional legal practice-level mistakes.
+    if(difficulty==='easy'&&legalMoves?.length>1&&legalMoves.every(m=>typeof m==='string'&&UCI.test(m))&&random()<0.45){
+      resolve(legalMoves[Math.floor(random()*legalMoves.length)]);return;
+    }
     let worker,timer,settled=false,phase='uci';
     function finish(error,move){
       if(settled)return;

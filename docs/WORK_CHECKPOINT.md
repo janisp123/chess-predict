@@ -1,8 +1,12 @@
 # Current working checkpoint
 
-Current task: CHESS-008
+Current task: CHESS-009
 
-- Repository: janisp123/chess-predict; canonical main. Owner requested icon-only ordinary Move and Predict cues. This candidate includes CHESS-007 safety links and CHESS-006 layout and animation polish. Public site is still 03afafd0ddf209052060c6962f3c30ed80dc8569.
-- Local proof: protocol PASS; Node 29/29 PASS; static build PASS; Chromium 19/19 PASS. Sword and question remain visible while ordinary announcements are visually hidden only; checkmate remains visible and large. Both main-site and GitHub links preserve the game tab. Physical devices NOT RUN.
-- Known prior finding: multiple tabs can overwrite the browser autosave. Scope does not change cross-tab storage.
-- Next: verify remote CI before handing off deployment of the combined draft. No merge or DNS update.
+- Repository: janisp123/chess-predict; canonical main. Draft PR #1; base matches the live `de606b0324261320d613647b7c3ee9a165e05cdc`.
+- Beginner preset mixes lower-strength results and legal mistakes. Normal and Hard are tuned for casual and stronger casual play, not human-calibrated.
+- Keep existing saves and style IDs. Rules open over the board and block play until closed. Slow captures squash the victim at impact without extending travel. Reduced motion keeps the requested glide but skips the crush.
+- Known prior finding: multiple tabs can overwrite the browser autosave; unchanged.
+- Local proof: protocol PASS; Node 30/30 PASS; build PASS; desktop and mobile-width Chromium 20/20 PASS. Human Elo calibration and physical devices NOT RUN.
+- Next: verify candidate checks. No merge or release authorization for this update.
+- Added by: dot (Owner request).
+- Implemented by: dot (candidate only; integration pending).

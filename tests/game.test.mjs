@@ -42,7 +42,7 @@ test('checkmate makes further inputs no-ops; corrupt histories are refused',()=>
   assert.equal(g.phase(),'over'); assert.deepEqual(g.outcome(),{kind:'mate',winner:'b'});
   assert.equal(g.move('e2e4'),false);
   assert.equal(restoreGame({...g.snapshot(),events:[['p','e2e5']]}),null);
-  assert.equal(restoreGame({...g.snapshot(),difficulty:'easy'}),null);
+  assert.equal(restoreGame({...g.snapshot(),difficulty:'expert'}),null);
   assert.equal(restoreGame({...g.snapshot(),version:2}),null);
 });
 test('en passant and threefold position survive replay',()=>{

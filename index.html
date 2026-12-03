@@ -29,23 +29,27 @@
         <button type="button" id="board-style" aria-pressed="true"></button>
         <span class="pace-and-reset"><button type="button" id="move-speed" aria-pressed="false"></button>
         <button id="new-game" type="button" data-t="newGame" hidden></button></span>
-        <button type="button" id="rules-toggle" aria-controls="rules-panel" aria-expanded="true" data-t="rules"></button>
+        <button type="button" id="rules-toggle" aria-controls="rules-panel" aria-expanded="false" aria-haspopup="dialog" data-t="rules"></button>
       </nav>
     </div>
     </header>
     <div id="game-layout">
-      <aside id="rules-panel" aria-labelledby="rules-title" hidden>
+      <dialog id="rules-panel" aria-labelledby="rules-title">
         <div class="rules-head">
           <h2 id="rules-title" data-t="rulesTitle"></h2>
-          <button type="button" id="rules-close" data-t="closeRules"></button>
+          <button type="button" id="rules-close" autofocus data-t="closeRules"></button>
         </div>
+        <ul class="rules-cues">
+          <li><span id="rules-sword" aria-hidden="true"></span><span data-t="ruleSword"></span></li>
+          <li><span id="rules-question" aria-hidden="true"></span><span data-t="ruleQuestion"></span></li>
+        </ul>
         <ol>
           <li data-t="rule1"></li>
           <li data-t="rule2"></li>
           <li data-t="rule3"></li>
         </ol>
         <p data-t="ruleClassic"></p>
-      </aside>
+      </dialog>
       <div id="primary">
     <p id="notice" role="status" hidden></p>
     <p id="coin-result" data-testid="coin-result" aria-live="polite"></p>
@@ -55,8 +59,10 @@
         <label><input name="mode" value="classic" type="radio"><span data-t="classic"></span></label>
       </fieldset>
       <fieldset><legend data-t="difficulty"></legend>
+        <label><input name="difficulty" value="easy" type="radio"><span data-t="easy"></span></label>
         <label><input name="difficulty" value="normal" type="radio" checked><span data-t="normal"></span></label>
         <label><input name="difficulty" value="hard" type="radio"><span data-t="hard"></span></label>
+        <p class="muted level-description" data-t="difficultyGuide"></p>
       </fieldset>
       <fieldset><legend data-t="side"></legend>
         <label><input name="side" value="w" type="radio" checked><span data-t="white"></span></label>

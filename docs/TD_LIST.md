@@ -64,3 +64,9 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Owner requested removing the visible ordinary phase copy while keeping the sword and question mark. Preserve screen-reader announcements and visible important messages.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.
+
+### CHESS-009 — Difficulty, board rules and capture feedback
+- Status: IN_REVIEW; draft only, no merge or deployment.
+- Acceptance: Easy/Normal/Hard in both modes; Light/Dark without migrating saves; Rules centered over the board with localized icons, no reflow or lost progress; Slow capture crush at impact, skipped for reduced motion.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.

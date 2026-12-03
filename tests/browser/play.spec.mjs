@@ -110,16 +110,20 @@ test('both exact guesses score and visibly mark the move',async({page})=>{
 test('rules explain Predict, translate, and can be dismissed on a small screen',async({page})=>{
  await page.setViewportSize({width:320,height:680});
  await page.goto('/');
- const rules=page.getByRole('complementary',{name:'How to play Predict'});
+ const rules=page.getByRole('dialog',{name:'How to play Predict'});
  await page.getByRole('button',{name:'Rules',exact:true}).click();
  await expect(rules).toContainText('select the AI’s piece');
+ await expect(rules).toContainText('Sword');
+ await expect(rules).toContainText('Question mark');
+ await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'LV',exact:true}).click();
- await expect(page.getByRole('complementary')).toContainText('izvēlies tā figūru');
+ await page.locator('#rules-toggle').click();
+ await expect(page.getByRole('dialog')).toContainText('izvēlies tā figūru');
  await page.getByRole('button',{name:'Aizvērt',exact:true}).click();
- await expect(page.getByRole('complementary')).toBeHidden();
- await page.reload();await expect(page.getByRole('complementary')).toBeHidden();
+ await expect(page.getByRole('dialog')).toBeHidden();
+ await page.reload();await expect(page.getByRole('dialog')).toBeHidden();
  await page.getByRole('button',{name:'Noteikumi',exact:true}).click();
- await expect(page.getByRole('complementary')).toBeVisible();
+ await expect(page.getByRole('dialog')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
 
@@ -142,10 +146,10 @@ test('grimdark pieces are distinct and style switches mid-game on a phone',async
  const types=await board.locator('svg.relic').evaluateAll(nodes=>[...new Set(nodes.map(x=>x.dataset.piece))].sort());
  expect(types).toEqual(['b','k','n','p','q','r']);
  expect(await board.locator('svg.relic .relic-shell').evaluateAll(nodes=>new Set(nodes.map(x=>x.getAttribute('d'))).size)).toBe(6);
- await page.getByRole('button',{name:'Style: Grimdark'}).click();
+ await page.getByRole('button',{name:'Style: Dark'}).click();
  await expect(board.locator('svg.relic')).toHaveCount(0);await expect(board.locator('span.piece')).toHaveCount(32);
  expect(await saved(page)).toBe(old);
- await page.reload();await expect(page.getByRole('button',{name:'Style: Classic'})).toBeVisible();
+ await page.reload();await expect(page.getByRole('button',{name:'Style: Light'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
 
@@ -266,6 +270,9 @@ test('New Game shares the speed toolbar and opening Rules does not shift the boa
  await expect(page.locator('#rules-panel')).toBeHidden();
  await page.locator('#rules-toggle').click();await expect(page.locator('#rules-panel')).toBeVisible();
  expect(await board.boundingBox()).toEqual(old);
+ expect(await page.locator('#rules-panel').evaluate(d=>d.matches(':modal'))).toBe(true);
+ const popup=await page.locator('#rules-panel').boundingBox();
+ expect(Math.abs(popup.x+popup.width/2-old.x-old.width/2)).toBeLessThan(12);
  await page.keyboard.press('Escape');
  await expect(page.locator('#rules-panel')).toBeHidden();
  expect(await board.boundingBox()).toEqual(old);
@@ -294,4 +301,24 @@ test('main and profile links leave an active game in its tab',async({page,contex
   expect(page.url()).toBe(start);expect(await saved(page)).toBe(snapshot);
  }
  await expect(page.getByRole('link',{name:'Email'})).toHaveAttribute('target','_blank');
+});
+
+test('Easy persists and a Slow capture crushes the captured piece on impact',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify(
+  {version:1,mode:'classic',side:'w',difficulty:'easy',events:[['p','e2e4'],['a','d7d5']]})));
+ await page.goto('/');
+ await expect(page.locator('#match')).toContainText('Easy');
+ await page.locator('#move-speed').click();
+ await page.locator('#rules-toggle').click();
+ const before=await saved(page);
+ await page.keyboard.press('Escape');
+ expect(await saved(page)).toBe(before);
+ await tap(page,'e4','d5');
+ const crush=page.locator('.capture-crush');
+ await expect(crush).toHaveCount(1);
+ const timing=await crush.evaluate(node=>node.getAnimations()[0].effect.getTiming());
+ expect(timing.delay).toBeGreaterThan(1500);
+ expect(timing.delay+timing.duration).toBeLessThanOrEqual(2000);
+ await expect(crush).toHaveCount(0,{timeout:3500});
+ expect(JSON.parse(await saved(page)).events[2]).toEqual(['p','e4d5']);
 });
