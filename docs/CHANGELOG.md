@@ -106,3 +106,6 @@ Owner requested New Game in the toolbar, a Rules overlay that does not reflow th
 
 ## 2026-12-03 — CHESS-007 STARTED (dot)
 Owner requested that Chess header links open separately rather than navigate away from an active game. Base draft 404c9ee66abfcc5a826ffef04f154e77ade2b2ff. No publication or Caddy changes.
+
+## 2026-12-03 — CHESS-008 STARTED (dot)
+Owner requested icon-only normal Move/Predict cues. Base draft c11364fc2fc32efb0cb43eee69636be3ffe43779; keep accessible phase text, prominent check and mate messages, and visible engine error/waiting status. No gameplay or server changes.

@@ -182,6 +182,7 @@ test('a sword marks Move and a question mark marks Predict without taking board 
  const token=page.locator('#phase-token'), board=page.locator('#board');
  await expect(token).toHaveAttribute('data-kind','move');
  await expect(token.locator('.phase-sword')).toBeVisible();
+ await expect(page.getByTestId('phase')).toHaveCSS('clip-path','inset(50%)');
  await expect(token.locator('.phase-question')).toBeHidden();
  const b=await board.boundingBox(), move=await token.boundingBox();
  expect(move.x).toBeGreaterThanOrEqual(b.x+b.width-1);
@@ -189,6 +190,7 @@ test('a sword marks Move and a question mark marks Predict without taking board 
  await tap(page,'e2','e4');
  await expect(token).toHaveAttribute('data-kind','predict');
  await expect(token.locator('.phase-question')).toBeVisible();
+ await expect(page.getByTestId('phase')).toHaveCSS('clip-path','inset(50%)');
  await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
  const guess=await token.boundingBox();
  expect(guess.y).toBeLessThan(b.y+b.height/2);
@@ -275,6 +277,7 @@ test('checkmate is prominent and uses the selected page accent',async({page})=>{
  await page.goto('/#lang=en&color=blue');
  await expect(page.locator('#phase')).toHaveText('Checkmate. The AI wins.');
  await expect(page.locator('#phase')).toHaveAttribute('data-importance','mate');
+ await expect(page.locator('#phase')).toHaveCSS('clip-path','none');
  const actual=await page.locator('#phase').evaluate(el=>({color:getComputedStyle(el).color,size:parseFloat(getComputedStyle(el).fontSize)}));
  expect(actual.color).toBe('rgb(101, 201, 243)');
  expect(actual.size).toBeGreaterThan(20);

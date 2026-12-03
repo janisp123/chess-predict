@@ -75,6 +75,7 @@ function render(){
   const phaseCopy=$('phase');
   const inCheck=!travel&&!outcome&&game.inCheck();
   phaseCopy.dataset.importance=!travel&&outcome?.kind==='mate'?'mate':inCheck?'check':'';
+  phaseCopy.classList.toggle('sr-only',!travel&&!outcome&&!inCheck&&(phase==='player'||phase==='guess'));
   phaseCopy.textContent=t(travel?'moving':status)+(inCheck&&phase!=='player'&&game.turn()!==game.settings().side?' '+t('opponentCheck'):'');
   $('retry').hidden=!((phase==='engine'||phase==='forecast')&&engineFailed);
   const {mode,side,difficulty}=game.settings();
@@ -250,12 +251,12 @@ async function start(){
   activeSearch?.abort();activeSearch=null;cancelTravel();showLastMove=false;
   game=createGame({mode:data.get('mode'),side:chosen,difficulty:data.get('difficulty')});
   engineFailed=false;selected=null;focusSquare=null;showSetup=false;
-  persist();render();$('phase').focus();void requestReply();
+  persist();render();$('phase').focus({preventScroll:true});void requestReply();
 }
 setup.addEventListener('submit',event=>{event.preventDefault();void start();});
 $('new-game').addEventListener('click',()=>{selected=null;showSetup=true;cancelTravel();render();setup.querySelector('input:checked')?.focus();});
 $('back').addEventListener('click',()=>{showSetup=false;render();$('new-game').focus();void requestReply();});
-$('retry').addEventListener('click',()=>{engineFailed=false;render();$('phase').focus();void requestReply();});
+$('retry').addEventListener('click',()=>{engineFailed=false;render();$('phase').focus({preventScroll:true});void requestReply();});
 $('theme').addEventListener('click',()=>{
   const keys=Object.keys(PALETTE);prefs.color=keys[(keys.indexOf(prefs.color)+1)%keys.length];savePreferences(storage,prefs);render();
 });

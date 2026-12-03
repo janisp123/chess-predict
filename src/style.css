@@ -159,3 +159,6 @@ main{position:relative;z-index:1}
   main,.rules-open main{width:min(100%,67rem)}
   .large-board main,.rules-open.large-board main{width:min(100%,79rem)}
 }
+
+/* Keep the action aligned when ordinary phase copy is screen-reader-only. */
+.statusline .game-actions{margin-inline-start:auto}
