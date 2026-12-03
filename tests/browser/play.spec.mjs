@@ -266,19 +266,20 @@ test('slow mode animates both moves for 2s and only then gives control back',asy
  await expect(page.getByTestId('phase')).toHaveText('Your move.',{timeout:5500});
  await expect(flights).toHaveCount(0);
  await page.getByRole('button',{name:'Last move',exact:true}).click();
- await expect(page.locator('#last-move-line')).toHaveAttribute('y1','1.5');
- await expect(page.locator('#last-move-line')).toHaveAttribute('y2','3.5');
+ await expect(flights).toHaveCount(1);
+ expect(await flights.evaluate(node=>node.style.top)).toBe('12.5%');
  await page.reload();await expect(page.getByRole('button',{name:'Speed: Slow'})).toBeVisible();
  await expect(flights).toHaveCount(0);
 });
 
-test('explicit Slow glides with reduced motion and Last move points the right way for Black',async({page})=>{
+test('explicit Slow glides with reduced motion and Last Move follows Black side orientation',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify({version:1,mode:'classic',side:'b',difficulty:'normal',events:[['a','e2e4']]})));
  await page.goto('/');await page.getByRole('button',{name:'Speed: Normal'}).click();
  await page.getByRole('button',{name:'Last move',exact:true}).click();
- await expect(page.locator('#last-move-line')).toHaveAttribute('x1','3.5');
- await expect(page.locator('#last-move-line')).toHaveAttribute('y2','3.5');
+ const repeated=page.locator('#move-flights .move-flight');
+ expect(await repeated.evaluate(node=>[node.style.left,node.style.top])).toEqual(['37.5%','12.5%']);
+ await expect(repeated).toHaveCount(0,{timeout:3500});
  await tap(page,'e7','e5');await expect(page.locator('#move-flights .move-flight')).toHaveCount(1);
  expect(await page.locator('#move-flights .move-flight').evaluate(x=>x.getAnimations()[0].effect.getTiming().duration)).toBe(2000);
  expect(JSON.parse(await saved(page)).events).toContainEqual(['p','e7e5']);
@@ -293,8 +294,10 @@ test('Predict waits for player animation and a guess before playing the reply',a
  await expect(page.locator('#phase-token')).toHaveAttribute('data-kind','predict');
  expect(JSON.parse(await saved(page)).events).toEqual([['p','e2e4']]);
  await page.getByRole('button',{name:'Last move',exact:true}).click();
- await expect(page.locator('#last-move-line')).toHaveAttribute('y1','6.5');
- await expect(page.locator('#last-move-line')).toHaveAttribute('y2','4.5');
+ const repeated=page.locator('#move-flights .move-flight');
+ expect(await repeated.evaluate(node=>node.style.top)).toBe('75%');
+ await expect(repeated).toHaveCount(0,{timeout:3500});
+ await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
 });
 
 test('New Game shares the speed toolbar and opening Rules does not shift the board',async({page})=>{

@@ -6,6 +6,11 @@ const settingsOK = s => s && ['predict','classic'].includes(s.mode) &&
 const uci = m => m.from + m.to + (m.promotion || '');
 const movePattern = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const other = side => side === 'w' ? 'b' : 'w';
+function moveDetails({from,to,flags,piece,captured,san}) {
+  const move={from,to,flags,piece,san};
+  if(captured)move.captureSquare=flags.includes('e')?to[0]+from[1]:to;
+  return move;
+}
 
 export function createGame(settings, {legacy=false}={}) {
   if (!settingsOK(settings)) throw new TypeError('Invalid game settings');
@@ -13,7 +18,7 @@ export function createGame(settings, {legacy=false}={}) {
   const chess = new Chess(), events = [];
   const duel = mode === 'predict' && !legacy;
   let rain=INITIAL_RAIN;
-  let pending = null, afterPlayer = false, prediction = null, match = null, lastMove=null;
+  let pending = null, afterPlayer = false, prediction = null, match = null, lastMove=null, beforeLastMove=null;
   const duelStats = {
     player:{correct:0,attempts:0,last:null},
     ai:{correct:0,attempts:0,last:null}
@@ -51,8 +56,8 @@ export function createGame(settings, {legacy=false}={}) {
     } else {
       if (phase() !== (kind === 'p' ? 'player' : 'engine')) return false;
       chess.move(legal);
-      lastMove={from:legal.from,to:legal.to,flags:legal.flags,piece:legal.piece};
-      if(legal.captured)lastMove.captureSquare=legal.flags.includes('e')?legal.to[0]+legal.from[1]:legal.to;
+      beforeLastMove=legal.before;
+      lastMove=moveDetails(legal);
       match = null;
       if (kind === 'p') {
         afterPlayer = true;
@@ -98,12 +103,13 @@ export function createGame(settings, {legacy=false}={}) {
     const move=replayMoves[index-1];
     const position=move?.after??replayMoves[0]?.before??chess.fen();
     return {index,total,board:new Chess(position).board(),
-      move:move?{from:move.from,to:move.to,san:move.san}:null};
+      move:move?moveDetails(move):null};
   }
   return {
     move: input=>apply('p',input), guess: input=>apply('g',input), reply: input=>apply('a',input),
     legal: square=>chess.moves({verbose:true}).filter(m=>!square||m.from===square).map(uci),
     forecast: input=>apply('f',input), duelScore, lastMatch:()=>match&&{...match}, rainLevel:()=>rain.level, lastMove:()=>lastMove&&{...lastMove},
+    boardBeforeLastMove:()=>beforeLastMove?new Chess(beforeLastMove).board():null,
     phase, outcome, turn:()=>chess.turn(), inCheck:()=>chess.inCheck(), board:()=>chess.board(),
     settings:()=>({mode,side,difficulty}), score:()=>({...stats}),
     pendingGuess:()=>pending,
