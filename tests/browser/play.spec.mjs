@@ -341,6 +341,17 @@ test('main and profile links leave an active game in its tab',async({page,contex
 });
 
 test('Easy persists and a Slow capture shatters the captured piece on impact',async({page})=>{
+ // Use a legal deterministic queen recapture while the first impact is finishing.
+ // Skip Easy’s intentional random-move branch in this animation-only test.
+ await page.addInitScript(()=>{Math.random=()=>.9;});
+ await page.route('**/engine/stockfish-19-lite-single.js',route=>route.fulfill({
+  contentType:'text/javascript',
+  body:`onmessage=({data})=>{
+    if(data==='uci') postMessage('uciok');
+    if(data==='isready') postMessage('readyok');
+    if(data.startsWith('go ')) postMessage('bestmove d8d5');
+  };`
+ }));
  await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify(
   {version:1,mode:'classic',side:'w',difficulty:'easy',events:[['p','e2e4'],['a','d7d5']]})));
  await page.goto('/');
@@ -351,7 +362,8 @@ test('Easy persists and a Slow capture shatters the captured piece on impact',as
  await page.keyboard.press('Escape');
  expect(await saved(page)).toBe(before);
  await tap(page,'e4','d5');
- const crush=page.locator('.capture-crush');
+ const crush=page.locator('.capture-crush[data-victim=dark]');
+ const counter=page.locator('.capture-crush[data-victim=light]');
  await expect(crush).toHaveCount(1);
  await expect(crush.locator('.capture-part')).toHaveCount(3);
  await expect(crush.locator('.capture-chip')).toHaveCount(7);
@@ -359,8 +371,12 @@ test('Easy persists and a Slow capture shatters the captured piece on impact',as
  const timing=await crush.locator('.capture-part').first().evaluate(node=>node.getAnimations()[0].effect.getTiming());
  expect(timing.delay).toBeGreaterThan(1500);
  expect(timing.delay+timing.duration).toBeLessThanOrEqual(2000);
- await expect(crush).toHaveCount(0,{timeout:3500});
- expect(JSON.parse(await saved(page)).events[2]).toEqual(['p','e4d5']);
+ // The AI's overlapping impact must not be mistaken for the player's.
+ await expect(counter).toHaveCount(1,{timeout:3500});
+ await expect(crush).toHaveCount(0,{timeout:1500});
+ await expect(counter.locator('.capture-part')).toHaveCount(3);
+ await expect(counter).toHaveCount(0,{timeout:3500});
+ expect(JSON.parse(await saved(page)).events.slice(2)).toEqual([['p','e4d5'],['a','d8d5']]);
 });
 
 test('Effects cycles independently of speed and remembers the selection',async({page})=>{
