@@ -100,3 +100,6 @@ Owner requested board-side phase tokens in addition to the live status text. Ins
 
 ## 2026-12-03 — CHESS-005 STARTED (dot)
 Owner requested exactly Normal and Slow, two-second movement by both sides in Slow, and a last-move arrow. Base Chess PR #1 f6124c357fee888963ade17ad33b6bd9bdd97c57; not deployed. Test phase sequencing, preference persistence, orientation, and reduced motion.
+
+## 2026-12-03 — CHESS-006 STARTED (dot)
+Owner requested New Game in the toolbar, a Rules overlay that does not reflow the board, reliable explicitly selected Slow, weighted landings, and a more identifiable Grimdark knight. Base exact live draft 03afafd0ddf209052060c6962f3c30ed80dc8569. No change to chess rules, scoring, hosting, or production in this candidate. Tests NOT RUN at start.

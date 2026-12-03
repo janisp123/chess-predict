@@ -27,13 +27,14 @@
         <button type="button" id="theme" aria-label="Change colour" title="Change colour"></button>
         <button type="button" id="board-size" aria-pressed="false"></button>
         <button type="button" id="board-style" aria-pressed="true"></button>
-        <button type="button" id="move-speed" aria-pressed="false"></button>
+        <span class="pace-and-reset"><button type="button" id="move-speed" aria-pressed="false"></button>
+        <button id="new-game" type="button" data-t="newGame" hidden></button></span>
         <button type="button" id="rules-toggle" aria-controls="rules-panel" aria-expanded="true" data-t="rules"></button>
       </nav>
     </div>
     </header>
     <div id="game-layout">
-      <aside id="rules-panel" aria-labelledby="rules-title">
+      <aside id="rules-panel" aria-labelledby="rules-title" hidden>
         <div class="rules-head">
           <h2 id="rules-title" data-t="rulesTitle"></h2>
           <button type="button" id="rules-close" data-t="closeRules"></button>
@@ -80,7 +81,7 @@
       </div>
       <div class="statusline"><p id="phase" data-testid="phase" role="status" tabindex="-1"></p>
         <div class="game-actions"><button id="last-move" type="button" aria-pressed="false" aria-describedby="last-move-detail"></button>
-        <button id="new-game" type="button" data-t="newGame"></button></div></div>
+        </div></div>
       <div id="board-shell">
         <div id="board" role="group" aria-label="Chessboard"></div>
         <svg id="last-move-arrow" viewBox="0 0 8 8" aria-hidden="true" focusable="false" hidden>

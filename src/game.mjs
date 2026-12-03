@@ -51,7 +51,7 @@ export function createGame(settings, {legacy=false}={}) {
     } else {
       if (phase() !== (kind === 'p' ? 'player' : 'engine')) return false;
       chess.move(legal);
-      lastMove={from:legal.from,to:legal.to,flags:legal.flags};
+      lastMove={from:legal.from,to:legal.to,flags:legal.flags,piece:legal.piece};
       match = null;
       if (kind === 'p') {
         afterPlayer = true;

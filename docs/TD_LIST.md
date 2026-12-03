@@ -6,7 +6,7 @@
 
 MEMORY-001: read the opening index and relevant task; consult [WORK_CHECKPOINT.md](WORK_CHECKPOINT.md) for current branch/PR and [MEMORY_PROTOCOL.md](MEMORY_PROTOCOL.md) for recovery. Historical evidence stays outside the active backlog.
 
-Current task: CHESS-005. Template-maintenance PRs are not inherited project tasks.
+Current task: CHESS-006. Template-maintenance PRs are not inherited project tasks.
 
 ## Active backlog
 
@@ -44,5 +44,11 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 ### CHESS-005 — Normal / Slow movement and last-move arrow
 - Status: IN_REVIEW; not merged or deployed.
 - Owner requested two-second slow moves for both sides and an arrow showing the last actual move.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.
+
+### CHESS-006 — Stable board layout, weighted landings, and clearer alerts
+- Status: IN_REVIEW; not merged or deployed.
+- Owner requested toolbar New Game, Rules without reflow, explicit Slow behavior, visibly weighted landings, a clearer Grimdark knight, and palette-matched prominent check/mate text.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.

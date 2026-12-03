@@ -19,3 +19,15 @@ test('last move ignores guesses and can be restored from previous logs',()=>{
  const a=restoreGame(g.snapshot());assert.equal(a.lastMove().from,'e2');assert.equal(a.lastMove().to,'e4');
  a.reply('e7e5');assert.equal(a.lastMove().from,'e7');assert.equal(a.lastMove().to,'e5');
 });
+
+test('important pieces land harder without changing move duration',async()=>{
+ const {pieceLanding,slowFrames}=await import('../src/move-view.mjs');
+ assert.equal(pieceLanding('p').weight,1);
+ assert.ok(pieceLanding('r').compression>pieceLanding('n').compression);
+ assert.ok(pieceLanding('k').compression>pieceLanding('q').compression);
+ assert.ok(pieceLanding('q').duration>pieceLanding('p').duration);
+ const frames=slowFrames(0,-2,'q',false);
+ assert.equal(frames.at(-1).transform,'translate(0%,-200%)');
+ assert.ok(frames.some(f=>f.transform.includes('scale')));
+ assert.ok(!slowFrames(0,-2,'q',true).some(f=>f.transform.includes('scale')));
+});

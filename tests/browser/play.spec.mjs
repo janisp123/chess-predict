@@ -111,6 +111,7 @@ test('rules explain Predict, translate, and can be dismissed on a small screen',
  await page.setViewportSize({width:320,height:680});
  await page.goto('/');
  const rules=page.getByRole('complementary',{name:'How to play Predict'});
+ await page.getByRole('button',{name:'Rules',exact:true}).click();
  await expect(rules).toContainText('select the AI’s piece');
  await page.getByRole('button',{name:'LV',exact:true}).click();
  await expect(page.getByRole('complementary')).toContainText('izvēlies tā figūru');
@@ -228,14 +229,15 @@ test('slow mode animates both moves for 2s and only then gives control back',asy
  await expect(flights).toHaveCount(0);
 });
 
-test('Slow honors reduced motion and Last move points the right way for Black',async({page})=>{
+test('explicit Slow glides with reduced motion and Last move points the right way for Black',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify({version:1,mode:'classic',side:'b',difficulty:'normal',events:[['a','e2e4']]})));
  await page.goto('/');await page.getByRole('button',{name:'Speed: Normal'}).click();
  await page.getByRole('button',{name:'Last move',exact:true}).click();
  await expect(page.locator('#last-move-line')).toHaveAttribute('x1','3.5');
  await expect(page.locator('#last-move-line')).toHaveAttribute('y2','3.5');
- await tap(page,'e7','e5');await expect(page.locator('#move-flights .move-flight')).toHaveCount(0);
+ await tap(page,'e7','e5');await expect(page.locator('#move-flights .move-flight')).toHaveCount(1);
+ expect(await page.locator('#move-flights .move-flight').evaluate(x=>x.getAnimations()[0].effect.getTiming().duration)).toBe(2000);
  expect(JSON.parse(await saved(page)).events).toContainEqual(['p','e7e5']);
 });
 
@@ -250,4 +252,30 @@ test('Predict waits for player animation and a guess before playing the reply',a
  await page.getByRole('button',{name:'Last move',exact:true}).click();
  await expect(page.locator('#last-move-line')).toHaveAttribute('y1','6.5');
  await expect(page.locator('#last-move-line')).toHaveAttribute('y2','4.5');
+});
+
+test('New Game shares the speed toolbar and opening Rules does not shift the board',async({page})=>{
+ await page.setViewportSize({width:1328,height:870});
+ await page.goto('/');await page.getByRole('button',{name:'RU',exact:true}).click();
+ await page.locator('input[value=classic]').check();await page.locator('#start').click();
+ const board=page.locator('#board'), old=await board.boundingBox();
+ const [speed,reset,lang]=await Promise.all(['#move-speed','#new-game','[data-lang=ru]'].map(sel=>page.locator(sel).boundingBox()));
+ expect(Math.abs(speed.y-reset.y)).toBeLessThan(3);expect(Math.abs(speed.y-lang.y)).toBeLessThan(3);
+ await expect(page.locator('#rules-panel')).toBeHidden();
+ await page.locator('#rules-toggle').click();await expect(page.locator('#rules-panel')).toBeVisible();
+ expect(await board.boundingBox()).toEqual(old);
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#rules-panel')).toBeHidden();
+ expect(await board.boundingBox()).toEqual(old);
+});
+
+test('checkmate is prominent and uses the selected page accent',async({page})=>{
+ const events=[['p','f2f3'],['a','e7e5'],['p','g2g4'],['a','d8h4']];
+ await page.addInitScript(events=>localStorage.setItem('chess-predict:active:v1',JSON.stringify({version:1,mode:'classic',side:'w',difficulty:'normal',events})),events);
+ await page.goto('/#lang=en&color=blue');
+ await expect(page.locator('#phase')).toHaveText('Checkmate. The AI wins.');
+ await expect(page.locator('#phase')).toHaveAttribute('data-importance','mate');
+ const actual=await page.locator('#phase').evaluate(el=>({color:getComputedStyle(el).color,size:parseFloat(getComputedStyle(el).fontSize)}));
+ expect(actual.color).toBe('rgb(101, 201, 243)');
+ expect(actual.size).toBeGreaterThan(20);
 });

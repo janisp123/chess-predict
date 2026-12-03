@@ -10,3 +10,20 @@ export function moveTracks(move){
   if(move.flags.includes('q'))tracks.push({from:'a'+rank,to:'d'+rank});
   return tracks;
 }
+
+const PIECE_WEIGHT=Object.freeze({p:1,n:3,b:3,r:5,q:9,k:10});
+export function pieceLanding(piece){
+  const weight=PIECE_WEIGHT[piece]??1;
+  return {weight,compression:0.018+weight*.009,duration:108+weight*12};
+}
+export function slowFrames(dx,dy,piece,reduceLanding){
+  const finish='translate('+(dx*100)+'%,'+(dy*100)+'%)';
+  if(reduceLanding)return [{transform:'translate(0,0)'},{transform:finish}];
+  const {compression}=pieceLanding(piece);
+  return [
+    {transform:'translate(0,0)',offset:0,easing:'cubic-bezier(.36,.03,.24,.92)'},
+    {transform:finish,offset:.87,easing:'ease-out'},
+    {transform:finish+' scale('+(1+compression*.55)+','+(1-compression)+')',offset:.94,easing:'ease-out'},
+    {transform:finish,offset:1}
+  ];
+}
