@@ -8,7 +8,7 @@ test('both board orientations address the true from/to squares',()=>{
  assert.deepEqual(boardPoint('e2','w'),[4.5,6.5]);assert.deepEqual(boardPoint('e4','w'),[4.5,4.5]);
  assert.deepEqual(boardPoint('e2','b'),[3.5,1.5]);assert.deepEqual(boardPoint('e4','b'),[3.5,3.5]);
 });
-test('castling includes the rook glide but one actual last-move arrow',()=>{
+test('castling animates both the king and rook',()=>{
  assert.deepEqual(moveTracks({from:'e1',to:'g1',flags:'k'}),[{from:'e1',to:'g1'},{from:'h1',to:'f1'}]);
  assert.deepEqual(moveTracks({from:'e8',to:'c8',flags:'q'}),[{from:'e8',to:'c8'},{from:'a8',to:'d8'}]);
  assert.deepEqual(moveTracks({from:'g7',to:'g8',flags:'p'}),[{from:'g7',to:'g8'}]);

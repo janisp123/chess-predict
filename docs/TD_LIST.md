@@ -6,7 +6,7 @@
 
 MEMORY-001: read the opening index and relevant task; consult [WORK_CHECKPOINT.md](WORK_CHECKPOINT.md) for current branch/PR and [MEMORY_PROTOCOL.md](MEMORY_PROTOCOL.md) for recovery. Historical evidence stays outside the active backlog.
 
-Current task: CHESS-018. Template-maintenance PRs are not inherited project tasks.
+Current task: CHESS-019. Template-maintenance PRs are not inherited project tasks.
 
 ## Active backlog
 
@@ -112,5 +112,12 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Status: IN_REVIEW; not merged or deployed.
 - Keep Last move during play. After the result, Review moves opens the final board with previous/next arrows. Each tap changes one played move, with a board arrow and move notation; prediction guesses are not moves.
 - Replay is read-only and available for the locally saved game, including wins, losses and draws. Keep effects, score, orientation and save data intact.
+- Added by: dot (Owner request).
+- Implemented by: dot (candidate only).
+
+### CHESS-019 — Animate move playback and draw finales
+- Status: IN_REVIEW; not merged or deployed.
+- Last Move and post-game Previous/Next use a two-second animation independent of game speed. Forward captures reuse the crush effect, rewinding restores captured pieces, and the active arrow uses the site accent. No board arrows or changes to saved progress.
+- Draws count as a loss. With finale effects on, both sides crumble from their kings before the draw dialog; a finished game still opens review after reload.
 - Added by: dot (Owner request).
 - Implemented by: dot (candidate only).

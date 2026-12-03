@@ -114,11 +114,11 @@ main{position:relative;z-index:1}
 .game-actions{display:flex;flex-wrap:wrap;gap:.45rem}
 #replay-controls{display:flex;align-items:center;gap:.45rem}
 #replay-controls button{font-size:1.2rem}
+#replay-controls button:active,#replay-controls button[data-playing="true"],#last-move[data-playing="true"]{
+  border-color:var(--accent);background:var(--accent);color:#0a1110;opacity:1
+}
 #replay-position{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
-#last-move-arrow,#move-flights,#move-impacts,#finale-layer{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
-#last-move-arrow{z-index:2;opacity:.8}
-#last-move-line{stroke:#ffd76e;stroke-width:.18;stroke-linecap:round}
-#last-move-arrowhead path{fill:#ffd76e}
+#move-flights,#move-impacts,#finale-layer{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
 #move-flights{z-index:3}
 #move-impacts{z-index:4}
 .move-flight{position:absolute;display:grid;place-items:center;width:12.5%;height:12.5%}
@@ -179,10 +179,11 @@ main{position:relative;z-index:1}
 
 /* The finale is decorative; inspecting the result restores the actual position. */
 #finale-layer{z-index:5;--rubble:#85664c;--rubble-edge:#e0bb81}
-#finale-layer[data-loser="w"]{--rubble:#b1a184;--rubble-edge:#f3e4bc}
-[data-board-style="classic"] #finale-layer[data-loser="w"]{--rubble:#bbb6a9;--rubble-edge:#fff9e6}
-[data-board-style="classic"] #finale-layer[data-loser="b"]{--rubble:#545764;--rubble-edge:#a9b0bd}
-#game[data-collapse-side="w"] #board .white-piece,#game[data-collapse-side="b"] #board .black-piece{visibility:hidden}
+#finale-layer .finale-tile[data-side="w"]{--rubble:#b1a184;--rubble-edge:#f3e4bc}
+[data-board-style="classic"] #finale-layer .finale-tile[data-side="w"]{--rubble:#bbb6a9;--rubble-edge:#fff9e6}
+[data-board-style="classic"] #finale-layer .finale-tile[data-side="b"]{--rubble:#545764;--rubble-edge:#a9b0bd}
+#game[data-collapse-side="w"] #board .white-piece,#game[data-collapse-side="b"] #board .black-piece,
+#game[data-collapse-side="both"] #board .piece{visibility:hidden}
 .finale-rubble{position:absolute;inset:53% 11% 8%;opacity:0}
 .finale-rubble i{position:absolute;left:8%;top:48%;width:30%;height:43%;transform:rotate(-25deg);
   clip-path:polygon(5% 29%,42% 0,95% 16%,100% 72%,54% 100%,0 87%);

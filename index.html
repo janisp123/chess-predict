@@ -99,7 +99,7 @@
         </svg>
       </div>
       <div class="statusline"><p id="phase" data-testid="phase" role="status" tabindex="-1"></p>
-        <div class="game-actions"><button id="last-move" type="button" aria-pressed="false" aria-describedby="last-move-detail"></button>
+        <div class="game-actions"><button id="last-move" type="button" aria-describedby="last-move-detail"></button>
           <div id="replay-controls" role="group" hidden>
             <button type="button" id="replay-previous">←</button>
             <span id="replay-position" role="status" aria-atomic="true"></span>
@@ -108,10 +108,6 @@
         </div></div>
       <div id="board-shell">
         <div id="board" role="group" aria-label="Chessboard"></div>
-        <svg id="last-move-arrow" viewBox="0 0 8 8" aria-hidden="true" focusable="false" hidden>
-          <defs><marker id="last-move-arrowhead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z"/></marker></defs>
-          <line id="last-move-line" marker-end="url(#last-move-arrowhead)"/>
-        </svg>
         <div id="move-flights" aria-hidden="true"></div>
         <div id="move-impacts" aria-hidden="true"></div>
         <div id="finale-layer" aria-hidden="true"></div>

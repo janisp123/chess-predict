@@ -19,7 +19,7 @@ $('rules-sword').append($('phase-token').querySelector('.phase-sword').cloneNode
 $('rules-question').append($('phase-token').querySelector('.phase-question').cloneNode(true));
 const rain=createPredictionRain($('prediction-rain'));
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let travel=null, showLastMove=false;
+let travel=null;
 let predictionCue=null,predictionCueTimer;
 const PREDICTION_CUE_MS=5000;
 function clearPredictionCue(){
@@ -106,11 +106,11 @@ function render(){
   token.hidden=!token.dataset.kind;
   const status=outcome?(outcome.kind==='mate'?(outcome.winner===game.settings().side?'won':'lost'):outcome.kind):
     (phase==='engine'||phase==='forecast')&&engineFailed?'engineError':phase==='player'&&game.inCheck()?'check':phase;
-  const phaseCopy=$('phase');
+  const phaseCopy=$('phase'),moving=Boolean(travel)&&!replayFrame;
   const inCheck=!travel&&!outcome&&game.inCheck();
-  phaseCopy.dataset.importance=!travel&&outcome?.kind==='mate'?'mate':inCheck?'check':'';
+  phaseCopy.dataset.importance=!moving&&outcome?.kind==='mate'?'mate':inCheck?'check':'';
   phaseCopy.classList.toggle('sr-only',!travel&&!outcome&&!inCheck&&(phase==='player'||phase==='guess'));
-  phaseCopy.textContent=t(travel?'moving':status)+(inCheck&&phase!=='player'&&game.turn()!==game.settings().side?' '+t('opponentCheck'):'');
+  phaseCopy.textContent=t(moving?'moving':status)+(inCheck&&phase!=='player'&&game.turn()!==game.settings().side?' '+t('opponentCheck'):'');
   $('retry').hidden=!((phase==='engine'||phase==='forecast')&&engineFailed);
   const {mode,side,difficulty}=game.settings();
   const score=game.score();
@@ -134,7 +134,7 @@ function render(){
   $('match').textContent=[t(mode),t('difficulty')+': '+t(difficulty),sideName(side)].join(' · ');
   const moves=game.history();$('moves').textContent=moves.length?t('moves')+': '+moves.slice(-16).join(' '):'';
   renderBoard(side);
-  renderMoveControls(side,Boolean(outcome)&&!travel);
+  renderMoveControls(Boolean(outcome)&&(!travel||Boolean(replayFrame)));
   updateFinale(outcome,side,duel?.winner);
 }
 function displaySquares(side){
@@ -142,33 +142,31 @@ function displaySquares(side){
   const columns=side==='w'?Array.from(files):Array.from(files).reverse();
   return ranks.flatMap(rank=>columns.map(file=>file+rank));
 }
-function renderMoveControls(side,finished){
-  const button=$('last-move'), arrow=$('last-move-arrow'), line=$('last-move-line');
+function canReplayMove(){
+  return game&&!showSetup&&!travel&&['player','guess'].includes(game.phase())&&
+    game.lastMove()&&typeof Element.prototype.animate==='function';
+}
+function renderMoveControls(finished){
+  const button=$('last-move');
   const controls=$('replay-controls'),previous=$('replay-previous'),next=$('replay-next');
-  const detailed=$('last-move-detail');
-  button.hidden=finished;
-  controls.hidden=!replayFrame;
-  if(replayFrame){
-    const {index,total,move}=replayFrame;
-    controls.setAttribute('aria-label',t('reviewMoves'));
-    for(const [control,key] of [[previous,'replayPrevious'],[next,'replayNext']]){
-      control.setAttribute('aria-label',t(key));
-      control.title=t(key);
-    }
-    previous.disabled=index===0;next.disabled=index===total;
-    const position=index+' / '+total+(move?' · '+move.san:'');
-    if($('replay-position').textContent!==position)$('replay-position').textContent=position;
-  }
   const move=replayFrame?replayFrame.move:game.lastMove();
-  const visible=Boolean(move)&&(Boolean(replayFrame)||showLastMove&&!finished&&!travel);
-  button.textContent=t(showLastMove?'hideLastMove':'lastMove');
-  button.disabled=!move||Boolean(travel);
-  button.setAttribute('aria-pressed',String(showLastMove));
-  detailed.textContent=visible?move.from+' → '+move.to:'';
-  arrow.toggleAttribute('hidden',!visible);
-  if(!visible)return;
-  const [x1,y1]=boardPoint(move.from,side),[x2,y2]=boardPoint(move.to,side);
-  for(const [key,value] of Object.entries({x1,y1,x2,y2}))line.setAttribute(key,String(value));
+  button.hidden=finished||Boolean(replayFrame);
+  button.textContent=t('lastMove');
+  button.disabled=!canReplayMove();
+  button.dataset.playing=String(travel?.control===button);
+  $('last-move-detail').textContent=move?move.from+' → '+move.to:'';
+  controls.hidden=!replayFrame;
+  if(!replayFrame)return;
+  const {index,total}=replayFrame;
+  controls.setAttribute('aria-label',t('reviewMoves'));
+  for(const [control,key] of [[previous,'replayPrevious'],[next,'replayNext']]){
+    control.setAttribute('aria-label',t(key));
+    control.title=t(key);
+    control.dataset.playing=String(travel?.control===control);
+  }
+  previous.disabled=Boolean(travel)||index===0;next.disabled=Boolean(travel)||index===total;
+  const position=index+' / '+total+(move?' · '+move.san:'');
+  if($('replay-position').textContent!==position)$('replay-position').textContent=position;
 }
 function clearFinale(){
   clearTimeout(finaleScene?.timer);
@@ -188,14 +186,23 @@ function dismissResult(){
   $('replay-previous').focus({preventScroll:true});
 }
 function stepReplay(offset){
-  if(!replayFrame||showSetup||resultDialog.open||rules.open)return;
+  if(!replayFrame||showSetup||travel||resultDialog.open||rules.open)return;
   const frame=game.replayPosition(replayFrame.index+offset);
   if(!frame)return;
-  const focused=document.activeElement;
+  const reverse=offset<0, previous=$('replay-previous'), next=$('replay-next');
+  const control=reverse?previous:next;
+  const wasFocused=document.activeElement===control;
+  const move=reverse?replayFrame.move:frame.move;
+  const restoreFocus=()=>{
+    if(wasFocused&&(document.activeElement===document.body||document.activeElement===control)){
+      (control.disabled?(reverse?next:previous):control).focus({preventScroll:true});
+    }
+  };
+  clearImpacts();
+  const animated=animateMove(move,game.settings().side,{slow:true,reverse,control,onDone:restoreFocus});
   replayFrame=frame;
   render();
-  if(focused===$('replay-previous')&&focused.disabled)$('replay-next').focus({preventScroll:true});
-  if(focused===$('replay-next')&&focused.disabled)$('replay-previous').focus({preventScroll:true});
+  if(!animated)restoreFocus();
 }
 function finishWithoutMotionIfOff(){
   if(selectedEffects()!=='off'||!finaleScene||finaleScene.ready)return;
@@ -211,6 +218,7 @@ function showCollapse(loser,side){
     tile.style.left=(x-.5)*12.5+'%';
     tile.style.top=(y-.5)*12.5+'%';
     tile.dataset.square=square;
+    tile.dataset.side=piece.classList.contains('white-piece')?'w':'b';
     finaleLayer.append(tile);
     for(const [horizontal,tilt] of [[-21,-29],[24,33],[5,11]]){
       const part=el('span','capture-part');
@@ -346,14 +354,14 @@ function showImpacts(move,side,slow){
     for(const {from,to} of moveTracks(move))dustAt(to,side,from===move.from?move.piece:'r',delay);
   }
 }
-function animatePlayedMove(current){
-  if(showSetup||typeof Element.prototype.animate!=='function')return;
-  const move=current.lastMove(), side=current.settings().side, overlay=$('move-flights');
-  const slow=prefs.speed==='slow';
-  showImpacts(move,side,slow);
-  if(!slow)return;
-  const state={destinations:new Set(),animations:[]};
-  for(const {from,to} of moveTracks(move)){
+function animateMove(move,side,{slow,reverse=false,control=null,beforeDone,onDone}){
+  if(!move||showSetup||typeof Element.prototype.animate!=='function')return false;
+  const overlay=$('move-flights');
+  if(!reverse)showImpacts(move,side,slow);
+  if(!slow)return false;
+  const state={destinations:new Set(),animations:[],control};
+  for(const track of moveTracks(move)){
+    const {from,to}=reverse?{from:track.to,to:track.from}:track;
     const piece=squareElement(from)?.querySelector('.piece');
     if(!piece)continue;
     const [x1,y1]=boardPoint(from,side),[x2,y2]=boardPoint(to,side);
@@ -362,18 +370,39 @@ function animatePlayedMove(current){
     flight.style.top=(y1-.5)*12.5+'%';
     flight.append(piece.cloneNode(true));
     overlay.append(flight);
-    const weightPiece=from===move.from?move.piece:'r';
-    const frames=slowFrames(x2-x1,y2-y1,weightPiece,!effectsEnabled('landing'));
+    const weightPiece=track.from===move.from?move.piece:'r';
+    const frames=slowFrames(x2-x1,y2-y1,weightPiece,reverse||!effectsEnabled('landing'));
     flight.dataset.weight=String(pieceLanding(weightPiece).weight);
     state.animations.push(flight.animate(frames,{duration:SLOW_MOVE_MS,fill:'forwards'}));
     state.destinations.add(to);
   }
-  if(!state.animations.length)return;
+  if(!state.animations.length)return false;
+  // A victim reappears when the undo lands; forward moves shatter it at impact.
+  if(reverse&&move.captureSquare)state.destinations.add(move.captureSquare);
   travel=state;
-  Promise.allSettled(state.animations.map(animation=>animation.finished)).then(()=>{
+  void Promise.allSettled(state.animations.map(animation=>animation.finished)).then(()=>{
     if(travel!==state)return;
-    cancelTravel();showPredictionCue(current);render();void requestReply();
+    cancelTravel();
+    beforeDone?.();
+    render();
+    onDone?.();
   });
+  return true;
+}
+function animatePlayedMove(current){
+  animateMove(current.lastMove(),current.settings().side,{slow:prefs.speed==='slow',
+    beforeDone:()=>showPredictionCue(current),onDone:()=>void requestReply()});
+}
+function repeatLastMove(){
+  if(!canReplayMove()||rules.open)return;
+  const side=game.settings().side,control=$('last-move');
+  const wasFocused=document.activeElement===control;
+  clearImpacts();
+  renderBoard(side,game.boardBeforeLastMove());
+  animateMove(game.lastMove(),side,{slow:true,control,onDone:()=>{
+    if(wasFocused&&document.activeElement===document.body)control.focus({preventScroll:true});
+  }});
+  render();
 }
 function settleNormalMove(current){
   if(showSetup||travel||prefs.speed!=='normal'||!effectsEnabled('landing'))return;
@@ -387,11 +416,11 @@ function settleNormalMove(current){
       {transform:'scale(1)'}],{duration,easing:'ease-out'});
   }
 }
-function renderBoard(side){
+function renderBoard(side,position=replayFrame?.board??game.board()){
   const positions=displaySquares(side);
   if(!focusSquare)focusSquare=positions[0];
   const hadFocus=board.contains(document.activeElement);
-  const pieces=new Map((replayFrame?.board??game.board()).flat().filter(Boolean).map(piece=>[piece.square,piece]));
+  const pieces=new Map(position.flat().filter(Boolean).map(piece=>[piece.square,piece]));
   const targets=selected?new Set(game.legal(selected).map(m=>m.slice(2,4))):new Set();
   const interactive=!travel&&['player','guess'].includes(game.phase());
   const match=predictionCue;
@@ -476,7 +505,7 @@ async function start(){
     await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?200:750));
     chosen=toss[0]%2?'b':'w';coin=chosen;flipping=false;
   }
-  activeSearch?.abort();activeSearch=null;cancelTravel();clearImpacts();clearFinale();clearPredictionCue();showLastMove=false;
+  activeSearch?.abort();activeSearch=null;cancelTravel();clearImpacts();clearFinale();clearPredictionCue();
   replayFrame=null;
   game=createGame({mode:data.get('mode'),side:chosen,difficulty:data.get('difficulty')});
   engineFailed=false;selected=null;focusSquare=null;showSetup=false;
@@ -500,7 +529,7 @@ $('move-effects').addEventListener('click',()=>{
   clearImpacts();finishWithoutMotionIfOff();savePreferences(storage,prefs);render();
 });
 $('move-speed').addEventListener('click',()=>{prefs.speed=prefs.speed==='slow'?'normal':'slow';savePreferences(storage,prefs);render();});
-$('last-move').addEventListener('click',()=>{if(!travel&&game?.lastMove()&&!game.outcome()){showLastMove=!showLastMove;render();}});
+$('last-move').addEventListener('click',repeatLastMove);
 $('replay-previous').addEventListener('click',()=>stepReplay(-1));
 $('replay-next').addEventListener('click',()=>stepReplay(1));
 $('board-style').addEventListener('click',()=>{prefs.style=prefs.style==='grimdark'?'classic':'grimdark';savePreferences(storage,prefs);render();});

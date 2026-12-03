@@ -4,13 +4,14 @@ export function resultSummary(outcome,side,prediction){
   const mate=outcome.kind==='mate', win=mate&&outcome.winner===side;
   return {
     title:mate?(win?(prediction==='player'?'totalVictory':'boardVictory'):'boardDefeat'):'boardDraw',
-    board:mate?(win?'resultWin':'resultLoss'):'resultDraw',
+    board:mate?(win?'resultWin':'resultLoss'):'resultDrawLoss',
     predictions:prediction==='player'?'resultWin':prediction==='ai'?'resultLoss':prediction==='draw'?'resultDraw':null,
-    loser:mate?(outcome.winner==='w'?'b':'w'):null,
+    loser:mate?(outcome.winner==='w'?'b':'w'):'both',
   };
 }
 
 export function collapsePlan(board,loser){
+  if(loser==='both')return [...collapsePlan(board,'w'),...collapsePlan(board,'b')].sort((a,b)=>a.delay-b.delay);
   if(!loser)return [];
   const pieces=board.flat().filter(p=>p?.color===loser);
   const king=pieces.find(p=>p.type==='k');

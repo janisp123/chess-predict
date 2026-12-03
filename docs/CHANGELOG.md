@@ -139,3 +139,5 @@ Owner reported that the result could appear without the checkmate collapse. In r
 Owner approved a standalone Discord/social preview image with the game's dark board. Do not change the rendered game. Baseline: checked draft `1bec05ae71e65a5a92b6eebb6f75c1bb0e4d4dd5`.
 
 - 2026-12-03 | CHESS-018 | dot | STARTED: add read-only board replay to finished games; preserve Last move during play. Baseline: `d16e3fed23c136ba182c27333badc7c5c11afb7f`.
+
+- 2026-12-03 | CHESS-019 | dot | STARTED: animate Last Move and review navigation; crumble both colours on draws. Baseline: `247ced770f0415c923c797fde77630fbf020b5a2`.

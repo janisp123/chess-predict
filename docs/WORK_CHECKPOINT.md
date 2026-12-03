@@ -1,6 +1,6 @@
 # Current working checkpoint
 
-Current task: CHESS-018. CHESS-016 and CHESS-017 below are historical candidate notes.
+Current task: CHESS-019. Earlier sections are historical candidate notes.
 
 - Repository: janisp123/chess-predict; canonical main. Draft PR #1. Live base e837b537006293019c0cf42b441f588490002e99 remains unchanged.
 - Reduced motion previously showed Effects: Both while silently skipping effects. Off is now shown by default when reduced motion applies; explicitly choosing an active effect opts in. Enabled Effects uses the same accent as active speed. Dust is more visible. The four local hashed favicons reuse the homepage P design and follow saved color.
@@ -22,3 +22,9 @@ Current task: CHESS-018. CHESS-016 and CHESS-017 below are historical candidate 
 - Result dialog offers Review moves after the existing finale. The arrows show the exact board, move coordinates and notation. Replay changes no saved data or outcome. The Last move toggle stays in ongoing games.
 - Local proof: protocol, 36 unit tests, 4 bundle tests and 2 touch-screen replay scenarios passed. Physical phone not tested. See the pull request for full-suite results and production status.
 - Next: verify pull-request checks and wait for the owner’s merge/deploy commands.
+
+## CHESS-019: animated move review and draw finale
+- Base: `247ced770f0415c923c797fde77630fbf020b5a2` (main). Branch: `feat/last-move-draw-finale`.
+- Last Move repeats from the pre-move position. Post-game arrows step forward or backward through the actual board history. Forward captures reuse the current Effects setting; backward travel restores the capture. Input pauses during the two-second playback; no history is changed.
+- Draw results never award a victory, and the visual finale crumbles both armies together. Turning Effects off still skips the finale.
+- Next: verify pull-request checks and wait for owner merge/deploy commands.
