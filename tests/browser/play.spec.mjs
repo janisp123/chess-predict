@@ -359,3 +359,47 @@ test('Easy persists and a Slow capture crushes the captured piece on impact',asy
  await expect(crush).toHaveCount(0,{timeout:3500});
  expect(JSON.parse(await saved(page)).events[2]).toEqual(['p','e4d5']);
 });
+
+test('Effects cycles independently of speed and remembers the selection',async({page})=>{
+ await page.goto('/');
+ const button=page.locator('#move-effects');
+ for(const option of ['Off','Landing','Captures','Both','Off','Landing']){
+   await button.click();
+   await expect(button).toHaveText('Effects: '+option);
+ }
+ await page.reload();
+ await expect(button).toHaveText('Effects: Landing');
+ await expect(page.locator('#move-speed')).toHaveText('Speed: Normal');
+});
+
+for(const mode of ['Both','Off','Landing','Captures']){
+ test('Normal-speed capture obeys Effects: '+mode,async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('chess-predict:active:v1',JSON.stringify(
+   {version:1,mode:'predict',side:'w',difficulty:'normal',events:[['p','e2e4'],['g','d7d5'],['a','d7d5']]})));
+  await page.goto('/');
+  const button=page.locator('#move-effects');
+  for(const name of ['Both','Off','Landing','Captures']){
+    if(name===mode)break;
+    await button.click();
+  }
+  await expect(button).toHaveText('Effects: '+mode);
+  // Observe the board layer synchronously at the end of the move's click event.
+  await page.evaluate(()=>{
+    document.querySelector('#board').addEventListener('click',e=>{
+      if(e.target.closest('[data-square=d5]')){
+        window.observedImpact={
+          dust:document.querySelectorAll('.landing-dust').length,
+          crush:document.querySelectorAll('.capture-crush').length,
+          flights:document.querySelectorAll('#move-flights .move-flight').length
+        };
+      }
+    });
+  });
+  await tap(page,'e4','d5');
+  expect(await page.evaluate(()=>window.observedImpact)).toEqual({
+    dust:['Both','Landing'].includes(mode)?1:0,crush:['Both','Captures'].includes(mode)?1:0,flights:0
+  });
+  await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
+  await expect(page.locator('.landing-dust,.capture-crush')).toHaveCount(0,{timeout:1500});
+ });
+}

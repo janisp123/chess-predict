@@ -76,3 +76,9 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Acceptance: both marked squares use the predicted piece’s side colours and disappear five seconds after showing, without resetting on re-render or clearing the score.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.
+
+### CHESS-011 — Landing dust and capture options
+- Status: IN_REVIEW; draft only, no merge or deployment.
+- Acceptance: heavier pieces raise more dust; the persisted Effects button cycles Both/Off/Landing/Captures; both speeds respect selection and reduced motion without delaying play.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.

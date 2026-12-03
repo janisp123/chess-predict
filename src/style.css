@@ -112,11 +112,12 @@ main{position:relative;z-index:1}
 .large-board .game-stage #board-shell{width:min(100%,56rem,max(31rem,calc(100dvh - 10.5rem)))}
 .large-board .game-stage #board{width:100%}
 .game-actions{display:flex;flex-wrap:wrap;gap:.45rem}
-#last-move-arrow,#move-flights{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
+#last-move-arrow,#move-flights,#move-impacts{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
 #last-move-arrow{z-index:2;opacity:.8}
 #last-move-line{stroke:#ffd76e;stroke-width:.18;stroke-linecap:round}
 #last-move-arrowhead path{fill:#ffd76e}
 #move-flights{z-index:3}
+#move-impacts{z-index:4}
 .move-flight{position:absolute;display:grid;place-items:center;width:12.5%;height:12.5%}
 #board .flight-target .piece{visibility:hidden}
 #board-shell .move-flight .piece{font-family:'DejaVu Sans','Segoe UI Symbol','Noto Sans Symbols 2',serif;font-size:clamp(1.25rem,8vw,2.9rem);line-height:1;text-shadow:0 1px 2px #17201c}
@@ -140,6 +141,12 @@ main{position:relative;z-index:1}
 .rules-cues svg{display:block;width:1.55rem;height:1.55rem;color:var(--accent);fill:currentColor}
 .level-description{flex-basis:100%;margin:.3rem 0 0;font-size:.83rem}
 .capture-crush{transform-origin:50% 70%}
+.dust-puff{position:absolute;left:43%;top:63%;width:14%;height:13%;border-radius:50%;
+  background:radial-gradient(ellipse,#f6ead3 2%,#c9ac85 39%,#8d755a55 69%,transparent 78%);
+  box-shadow:0 0 .11rem #704e2766;opacity:0}
+[data-board-style="classic"] .dust-puff{
+  background:radial-gradient(ellipse,#fff9e8 2%,#b1aa91 39%,#756f5b50 68%,transparent 78%)
+}
 .title-row h1{width:100%}
 .title-row nav{width:100%}
 .pace-and-reset{display:inline-flex;flex-wrap:wrap;gap:.45rem}

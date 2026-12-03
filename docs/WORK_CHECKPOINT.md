@@ -1,13 +1,12 @@
 # Current working checkpoint
 
-Current task: CHESS-010 (includes CHESS-009)
+Current task: CHESS-011
 
-- Repository: janisp123/chess-predict; canonical main. Draft PR #1; base matches the live `de606b0324261320d613647b7c3ee9a165e05cdc`.
-- Beginner preset mixes lower-strength results and legal mistakes. Normal and Hard are tuned for casual and stronger casual play, not human-calibrated.
-- Keep existing saves and style IDs. Rules open over the board and block play until closed. Slow captures squash the victim at impact without extending travel. Reduced motion keeps the requested glide but skips the crush.
+- Repository: janisp123/chess-predict; canonical main. Draft PR #1; base matches the live `44a4e961fbdf4a95c8bb1b28bcc29d65f208960a`.
+- Visual effects layer is independent of the chess board and the two-second glide. Heavier pieces make a larger dust puff and weight-based squash. Captures briefly crush the captured piece. The local Effects preference cycles Both, Off, Landing, Captures.
+- Reduced motion suppresses the extra effects without disabling Slow. Normal does not wait for effects; play and autosave remain unchanged.
 - Known prior finding: multiple tabs can overwrite the browser autosave; unchanged.
-- Local proof: protocol PASS; Node 30/30 PASS; build PASS; desktop and mobile-width Chromium 21/21 PASS. Human Elo calibration and physical devices NOT RUN.
-- Prediction board cues follow the piece colour and expire five seconds after display; scores are unchanged.
+- Local verification: protocol PASS; Node 31/31; Chromium 26/26; static build PASS. Inspected captured impact frame.
 - Next: verify candidate checks. No merge or release authorization for this update.
 - Added by: dot (Owner request).
 - Implemented by: dot (candidate only; integration pending).

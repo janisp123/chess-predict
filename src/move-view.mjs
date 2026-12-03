@@ -14,7 +14,7 @@ export function moveTracks(move){
 const PIECE_WEIGHT=Object.freeze({p:1,n:3,b:3,r:5,q:9,k:10});
 export function pieceLanding(piece){
   const weight=PIECE_WEIGHT[piece]??1;
-  return {weight,compression:0.018+weight*.009,duration:108+weight*12};
+  return {weight,dust:2+Math.ceil(weight*.55),compression:0.018+weight*.009,duration:108+weight*12};
 }
 export function slowFrames(dx,dy,piece,reduceLanding){
   const finish='translate('+(dx*100)+'%,'+(dy*100)+'%)';

@@ -31,3 +31,11 @@ test('important pieces land harder without changing move duration',async()=>{
  assert.ok(frames.some(f=>f.transform.includes('scale')));
  assert.ok(!slowFrames(0,-2,'q',true).some(f=>f.transform.includes('scale')));
 });
+
+test('heavier pieces kick up more dust without extending the move',async()=>{
+ const {pieceLanding}=await import('../src/move-view.mjs');
+ assert.equal(pieceLanding('p').dust,3);
+ assert.ok(pieceLanding('q').dust>pieceLanding('r').dust);
+ assert.ok(pieceLanding('r').dust>pieceLanding('p').dust);
+ assert.equal(SLOW_MOVE_MS,2000);
+});

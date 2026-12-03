@@ -116,3 +116,6 @@ Owner requested beginner/casual/stronger-casual difficulties, Light/Dark names, 
 ## 2026-12-03 — CHESS-010 STARTED (dot)
 Owner requested that correct prediction square outlines and check badges match the correctly predicted piece’s side, instead of green for both. Base draft 1da68041e1f67a644920893b4eb723793c9323ce. No scoring or release change. Tests NOT RUN at start.
 Owner also requested that the board cue disappear after five seconds, without erasing scores.
+
+## 2026-12-03 — CHESS-011 STARTED (dot)
+Owner requested more visible weight-driven landing dust and switchable landing/capture effects at either speed. Base live draft 44a4e961fbdf4a95c8bb1b28bcc29d65f208960a. Plan: persist a four-way toggle; layer transient dust and crush visuals without delaying play; keep reduced-motion support. Tests NOT RUN at start. No release authorized.
