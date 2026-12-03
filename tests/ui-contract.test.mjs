@@ -18,3 +18,9 @@ test('large-board and rules controls appear in the opening layout',async()=>{
  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
  for(const id of ['board-size','rules-toggle','rules-panel','rules-close']) assert.ok(html.includes('id="'+id+'"'),id);
 });
+
+test('style toggle and non-interactive prediction rain entry points exist',async()=>{
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/<canvas id="prediction-rain" aria-hidden="true"/);
+ assert.match(html,/<button[^>]+id="board-style"/);
+});

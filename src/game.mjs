@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import {advanceRain, INITIAL_RAIN} from './rain-state.mjs';
 
 const settingsOK = s => s && ['predict','classic'].includes(s.mode) &&
   ['w','b'].includes(s.side) && ['normal','hard'].includes(s.difficulty);
@@ -11,6 +12,7 @@ export function createGame(settings, {legacy=false}={}) {
   const {mode,side,difficulty} = settings;
   const chess = new Chess(), events = [];
   const duel = mode === 'predict' && !legacy;
+  let rain=INITIAL_RAIN;
   let pending = null, afterPlayer = false, prediction = null, match = null;
   const duelStats = {
     player:{correct:0,attempts:0,last:null},
@@ -59,6 +61,7 @@ export function createGame(settings, {legacy=false}={}) {
           if(duel)match=scoreDuel('player',pending,input);
           stats.attempts++;
           stats.last = pending === input;
+          rain=advanceRain(rain,stats.last);
           if (stats.last) {
             stats.correct++;
             stats.points += 10 + Math.min(stats.streak * 2,10);
@@ -85,7 +88,7 @@ export function createGame(settings, {legacy=false}={}) {
   return {
     move: input=>apply('p',input), guess: input=>apply('g',input), reply: input=>apply('a',input),
     legal: square=>chess.moves({verbose:true}).filter(m=>!square||m.from===square).map(uci),
-    forecast: input=>apply('f',input), duelScore, lastMatch:()=>match&&{...match},
+    forecast: input=>apply('f',input), duelScore, lastMatch:()=>match&&{...match}, rainLevel:()=>rain.level,
     phase, outcome, turn:()=>chess.turn(), inCheck:()=>chess.inCheck(), board:()=>chess.board(),
     settings:()=>({mode,side,difficulty}), score:()=>({...stats}),
     pendingGuess:()=>pending,

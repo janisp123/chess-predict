@@ -13,11 +13,11 @@ export function loadPreferences(storage,fragment='') {
   const lang=link.get('lang'),color=link.get('color');
   return {lang:isLang(lang)?lang:isLang(prefs?.lang)?prefs.lang:'en',
     color:isColor(color)?color:isColor(prefs?.color)?prefs.color:'green',
-    large:prefs?.large===true,rulesClosed:prefs?.rulesClosed===true};
+    large:prefs?.large===true,rulesClosed:prefs?.rulesClosed===true,style:prefs?.style==='classic'?'classic':'grimdark'};
 }
 export function savePreferences(storage,prefs) {
   if(!isLang(prefs.lang)||!isColor(prefs.color)) return false;
-  try {storage.setItem(PREF,JSON.stringify({lang:prefs.lang,color:prefs.color,large:prefs.large===true,rulesClosed:prefs.rulesClosed===true}));return true;} catch {return false;}
+  try {storage.setItem(PREF,JSON.stringify({lang:prefs.lang,color:prefs.color,large:prefs.large===true,rulesClosed:prefs.rulesClosed===true,style:prefs.style==='classic'?'classic':'grimdark'}));return true;} catch {return false;}
 }
 export function loadGame(storage) {
   let raw;

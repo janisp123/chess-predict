@@ -3,9 +3,12 @@ import {createGame} from './game.mjs';
 import {findMove} from './engine.mjs';
 import {loadPreferences,savePreferences,loadGame,saveGame,PALETTE} from './preferences.mjs';
 import {STRINGS} from './i18n.mjs';
+import {createPredictionRain} from './prediction-rain.mjs';
+import {createGrimPiece} from './pieces.mjs';
 
 const $=id=>document.getElementById(id);
 const setup=$('setup'),board=$('board'),dialog=$('promotion'),gameRegion=$('game');
+const rain=createPredictionRain($('prediction-rain'));
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
 const launch=location.hash;
 const prefs=loadPreferences(storage,launch);
@@ -27,6 +30,8 @@ const workerAsset=new URL(import.meta.env.BASE_URL+'engine/stockfish-19-lite-sin
 function render(){
   document.documentElement.lang=prefs.lang;
   document.documentElement.dataset.color=prefs.color;
+  document.documentElement.dataset.boardStyle=prefs.style;
+  rain.update(showSetup?0:game?.rainLevel()??0,PALETTE[prefs.color]);
   document.documentElement.classList.toggle('large-board',prefs.large);
   document.documentElement.classList.toggle('rules-open',!prefs.rulesClosed);
   document.documentElement.style.setProperty('--accent',PALETTE[prefs.color]);
@@ -37,6 +42,9 @@ function render(){
   $('back-main').setAttribute('aria-label',t('homeLink'));
   $('contact-link').setAttribute('aria-label',t('emailLink'));
   $('contact-link').title=t('emailLink');
+  const grim=prefs.style==='grimdark';
+  $('board-style').textContent=t('styleLabel')+': '+t(grim?'styleGrimdark':'styleClassic');
+  $('board-style').setAttribute('aria-pressed',String(grim));
   $('board-size').textContent=t(prefs.large?'smallBoard':'largeBoard');
   $('board-size').setAttribute('aria-pressed',String(prefs.large));
   $('rules-toggle').setAttribute('aria-expanded',String(!prefs.rulesClosed));
@@ -108,7 +116,10 @@ function renderBoard(side){
       const badge=el('span','board-hit','✓');badge.ariaHidden='true';button.append(badge);
       button.setAttribute('aria-label',button.getAttribute('aria-label')+'; '+t(match.by==='player'?'youHit':'aiHit'));
     }
-    if(piece){const icon=el('span','piece '+(piece.color==='w'?'white-piece':'black-piece'),glyph[piece.type]);icon.ariaHidden='true';button.append(icon);}
+    if(piece){
+      if(prefs.style==='grimdark')button.append(createGrimPiece(piece.type,piece.color));
+      else {const icon=el('span','piece '+(piece.color==='w'?'white-piece':'black-piece'),glyph[piece.type]);icon.ariaHidden='true';button.append(icon);}
+    }
     if(index>=56){const node=el('span','file',sq[0]);node.ariaHidden='true';button.append(node);}
     if(index%8===0){const node=el('span','rank',sq[1]);node.ariaHidden='true';button.append(node);}
     fragment.append(button);
@@ -175,6 +186,7 @@ $('retry').addEventListener('click',()=>{engineFailed=false;render();$('phase').
 $('theme').addEventListener('click',()=>{
   const keys=Object.keys(PALETTE);prefs.color=keys[(keys.indexOf(prefs.color)+1)%keys.length];savePreferences(storage,prefs);render();
 });
+$('board-style').addEventListener('click',()=>{prefs.style=prefs.style==='grimdark'?'classic':'grimdark';savePreferences(storage,prefs);render();});
 $('board-size').addEventListener('click',()=>{prefs.large=!prefs.large;savePreferences(storage,prefs);render();});
 function setRules(closed){
   prefs.rulesClosed=closed;savePreferences(storage,prefs);render();

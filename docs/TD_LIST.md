@@ -6,7 +6,7 @@
 
 MEMORY-001: read the opening index and relevant task; consult [WORK_CHECKPOINT.md](WORK_CHECKPOINT.md) for current branch/PR and [MEMORY_PROTOCOL.md](MEMORY_PROTOCOL.md) for recovery. Historical evidence stays outside the active backlog.
 
-Current task: CHESS-002. Template-maintenance PRs are not inherited project tasks.
+Current task: CHESS-003. Template-maintenance PRs are not inherited project tasks.
 
 ## Active backlog
 
@@ -24,5 +24,12 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Status: IN_REVIEW after local verification; candidate only, not merged or deployed.
 - Owner requested two-sided prediction scoring, responsive bigger board and dismissible localized rules.
 - Goal and acceptance: duel design and test plan in docs/superpowers/.
+- Added by: dot (Owner request).
+- Implemented by: Not yet integrated.
+
+### CHESS-003 — Reaction rain and Grimdark board style
+- Status: IN_REVIEW; not merged or deployed.
+- Owner requested visual effects that follow player predictions, and a live switch between board styles.
+- Goal and acceptance: visual effects design and test plan in docs/superpowers/.
 - Added by: dot (Owner request).
 - Implemented by: Not yet integrated.

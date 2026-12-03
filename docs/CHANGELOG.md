@@ -91,3 +91,6 @@ Local application revision `48aecd8789a4da7cbb9f4120496f2ad232410691`: portable 
 
 ## 2026-12-03 — CHESS-002 STARTED (dot)
 Owner requested a larger board and a head-to-head opponent prediction contest. Existing tested Chess candidate is the base. See the duel design and implementation plan. Tests NOT RUN at start.
+
+## 2026-12-03 — CHESS-003 STARTED (dot)
+Owner requested prediction-driven code rain, an original grimdark board and pieces, and a live style switch. Base Chess PR #1 head 7424b2c3d98c8d5d9c94387f238061d7b8ab7f81. Tests NOT RUN at start.

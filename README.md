@@ -6,6 +6,7 @@ Play a regular game against an AI, or compete against it to predict each otherâ€
 - Two AI difficulties: Normal (1400 strength setting) and Hard (2300 strength setting). These are Stockfish configuration values, not verified ratings against humans at this game's search time.
 - In a new Predict game, both guesses are committed before the other side moves. Every exact match counts as one; the side with more correct guesses wins the prediction contest, and equal scores are a draw. Older saved Predict matches keep their original scoring rules.
 - Use Bigger board on a roomy screen, or close and reopen the localized Rules panel. Neither setting changes the game.
+- Switch the visual style mid-game between Classic and Grimdark. In Predict, your hits raise the background rain density and three consecutive misses clear it. Reduced-motion mode hides the animation.
 - One active game is saved in this browser. New Game replaces it when you start the replacement; clearing site storage removes it. No accounts, trackers, database or saved games on a server.
 - EN/LV/RU and four colour choices. A link from another site may set launch preferences using `#lang=lv&color=blue`; this applies for that visit without overwriting existing preference storage. Direct visits work without the homepage.
 

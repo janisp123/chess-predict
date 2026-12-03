@@ -132,3 +132,44 @@ test('masthead matches the homepage destinations and uses the selected locale',a
  await expect(page.locator('#back-main')).toHaveAttribute('href','https://paegle.dev/ru/');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('grimdark pieces are distinct and style switches mid-game on a phone',async({page})=>{
+ await page.setViewportSize({width:320,height:680});await page.goto('/');
+ await page.getByLabel('Classic chess').check();await page.getByRole('button',{name:'Start game'}).click();
+ const board=page.locator('#board'), old=await saved(page);
+ await expect(board.locator('svg.relic')).toHaveCount(32);
+ const types=await board.locator('svg.relic').evaluateAll(nodes=>[...new Set(nodes.map(x=>x.dataset.piece))].sort());
+ expect(types).toEqual(['b','k','n','p','q','r']);
+ expect(await board.locator('svg.relic .relic-shell').evaluateAll(nodes=>new Set(nodes.map(x=>x.getAttribute('d'))).size)).toBe(6);
+ await page.getByRole('button',{name:'Style: Grimdark'}).click();
+ await expect(board.locator('svg.relic')).toHaveCount(0);await expect(board.locator('span.piece')).toHaveCount(32);
+ expect(await saved(page)).toBe(old);
+ await page.reload();await expect(page.getByRole('button',{name:'Style: Classic'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('prediction rain appears after a hit without taking input, and honors reduced motion',async({page})=>{
+ const events=[['f','e2e4'],['p','e2e4'],['g','e7e5'],['a','e7e5']];
+ await page.addInitScript(events=>localStorage.setItem('chess-predict:active:v1',JSON.stringify({version:2,mode:'predict',side:'w',difficulty:'normal',events})),events);
+ await page.goto('/');
+ const canvas=page.locator('#prediction-rain');
+ await expect(canvas).toHaveAttribute('data-rain-level','1');
+ await expect(canvas).toBeVisible();
+ expect(await canvas.evaluate(c=>getComputedStyle(c).pointerEvents)).toBe('none');
+ await expect.poll(()=>canvas.evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x!==0))).toBe(true);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(canvas).toBeHidden();
+ await page.emulateMedia({reducedMotion:'no-preference'});await expect(canvas).toBeVisible();
+});
+
+test('three persisted misses turn rain off even after a prior successful guess',async({page})=>{
+ const events=[['f','e2e4'],['p','e2e4'],['g','e7e5'],['a','e7e5'],
+ ['f','g1f3'],['p','g1f3'],['g','g8f6'],['a','b8c6'],
+ ['f','f1c4'],['p','f1c4'],['g','d7d6'],['a','g8f6'],
+ ['f','d2d3'],['p','d2d3'],['g','a7a6'],['a','f8c5']];
+ await page.addInitScript(events=>localStorage.setItem('chess-predict:active:v1',JSON.stringify({version:2,mode:'predict',side:'w',difficulty:'normal',events})),events);
+ await page.goto('/');
+ const canvas=page.locator('#prediction-rain');
+ await expect(canvas).toHaveAttribute('data-rain-level','0');
+ await expect(canvas).toBeHidden();
+ await expect(page.getByTestId('score')).toContainText('You: 1 / 4');
+});

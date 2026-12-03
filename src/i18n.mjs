@@ -1,5 +1,6 @@
 export const STRINGS={
  en:{
+  styleLabel:'Style',styleClassic:'Classic',styleGrimdark:'Grimdark',
   homeLink:'Back to paegle.dev',emailLink:'Email',
   largeBoard:'Bigger board',smallBoard:'Smaller board',rules:'Rules',rulesTitle:'How to play Predict',closeRules:'Close',
   rule1:'Make your chess move. When it’s time to predict, select the AI’s piece and the square you think it will move to.',
@@ -24,6 +25,7 @@ export const STRINGS={
   q:'Queen',r:'Rook',b:'Bishop',n:'Knight',p:'Pawn',k:'King'
  },
  lv:{
+  styleLabel:'Stils',styleClassic:'Klasisks',styleGrimdark:'Drūms',
   homeLink:'Atpakaļ uz paegle.dev',emailLink:'E-pasts',
   largeBoard:'Lielāks galds',smallBoard:'Mazāks galds',rules:'Noteikumi',rulesTitle:'Kā spēlēt prognožu režīmā',closeRules:'Aizvērt',
   rule1:'Veic savu gājienu. Kad jāprognozē datora gājiens, izvēlies tā figūru un lauciņu, uz kuru, tavuprāt, tā pārvietosies.',
@@ -48,6 +50,7 @@ export const STRINGS={
   q:'Dāma',r:'Tornis',b:'Laidnis',n:'Zirgs',p:'Bandinieks',k:'Karalis'
  },
  ru:{
+  styleLabel:'Стиль',styleClassic:'Классический',styleGrimdark:'Мрачный',
   homeLink:'Назад на paegle.dev',emailLink:'Электронная почта',
   largeBoard:'Увеличить доску',smallBoard:'Уменьшить доску',rules:'Правила',rulesTitle:'Как играть в режиме прогноза',closeRules:'Закрыть',
   rule1:'Сделай свой ход. Когда придёт время прогноза, выбери фигуру ИИ и клетку, на которую она, по твоему мнению, пойдёт.',
