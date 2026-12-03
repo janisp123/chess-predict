@@ -87,6 +87,19 @@ export function createGame(settings, {legacy=false}={}) {
     if (chess.isDraw()) return {kind:'draw'};
     return null;
   }
+  // Snapshot replay positions once the game is over; the live board stays untouched.
+  let replayMoves;
+  function replayPosition(index) {
+    if (phase()!=='over') return null;
+    replayMoves ??= chess.history({verbose:true});
+    const total=replayMoves.length;
+    index ??= total;
+    if (!Number.isInteger(index)||index<0||index>total) return null;
+    const move=replayMoves[index-1];
+    const position=move?.after??replayMoves[0]?.before??chess.fen();
+    return {index,total,board:new Chess(position).board(),
+      move:move?{from:move.from,to:move.to,san:move.san}:null};
+  }
   return {
     move: input=>apply('p',input), guess: input=>apply('g',input), reply: input=>apply('a',input),
     legal: square=>chess.moves({verbose:true}).filter(m=>!square||m.from===square).map(uci),
@@ -94,7 +107,7 @@ export function createGame(settings, {legacy=false}={}) {
     phase, outcome, turn:()=>chess.turn(), inCheck:()=>chess.inCheck(), board:()=>chess.board(),
     settings:()=>({mode,side,difficulty}), score:()=>({...stats}),
     pendingGuess:()=>pending,
-    history:()=>chess.history(),
+    history:()=>chess.history(), replayPosition,
     engineMoves:()=>events.filter(([kind])=>kind==='p'||kind==='a').map(([,input])=>input),
     snapshot:()=>({version:duel?2:1,mode,side,difficulty,events:events.map(e=>e.slice())}),
   };

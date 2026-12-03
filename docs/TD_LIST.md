@@ -6,7 +6,7 @@
 
 MEMORY-001: read the opening index and relevant task; consult [WORK_CHECKPOINT.md](WORK_CHECKPOINT.md) for current branch/PR and [MEMORY_PROTOCOL.md](MEMORY_PROTOCOL.md) for recovery. Historical evidence stays outside the active backlog.
 
-Current task: CHESS-008. Template-maintenance PRs are not inherited project tasks.
+Current task: CHESS-018. Template-maintenance PRs are not inherited project tasks.
 
 ## Active backlog
 
@@ -107,3 +107,10 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Effective Off skips the spectacle. An explicit active Effects choice lets the finale play even with OS reduced motion. For a live checkmate the result waits for visual completion and an approximately three-second minimum. Saved finals still open without replay.
 - Added by: dot (Owner report).
 - Implemented by: Not yet integrated.
+
+### CHESS-018 — Review finished games
+- Status: IN_REVIEW; not merged or deployed.
+- Keep Last move during play. After the result, Review moves opens the final board with previous/next arrows. Each tap changes one played move, with a board arrow and move notation; prediction guesses are not moves.
+- Replay is read-only and available for the locally saved game, including wins, losses and draws. Keep effects, score, orientation and save data intact.
+- Added by: dot (Owner request).
+- Implemented by: dot (candidate only).

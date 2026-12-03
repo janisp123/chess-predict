@@ -48,7 +48,7 @@ if(launch&&['lang','color'].some(key=>new URLSearchParams(launch.slice(1)).has(k
 const restored=loadGame(storage);
 let game=restored.game??null,showSetup=!game;
 const restoredFinished=game?.outcome()?game:null;
-let finaleSeen=null,finaleScene=null;
+let finaleSeen=null,finaleScene=null,replayFrame=null;
 let issue=restored.status==='invalid'?'storedInvalid':restored.status==='unavailable'?'storageError':null;
 let selected=null,focusSquare=null,promotion=[],coin=null,flipping=false,activeSearch=null,engineFailed=false;
 const t=key=>STRINGS[prefs.lang][key];
@@ -134,7 +134,7 @@ function render(){
   $('match').textContent=[t(mode),t('difficulty')+': '+t(difficulty),sideName(side)].join(' · ');
   const moves=game.history();$('moves').textContent=moves.length?t('moves')+': '+moves.slice(-16).join(' '):'';
   renderBoard(side);
-  renderLastMove(side);
+  renderMoveControls(side,Boolean(outcome)&&!travel);
   updateFinale(outcome,side,duel?.winner);
 }
 function displaySquares(side){
@@ -142,13 +142,29 @@ function displaySquares(side){
   const columns=side==='w'?Array.from(files):Array.from(files).reverse();
   return ranks.flatMap(rank=>columns.map(file=>file+rank));
 }
-function renderLastMove(side){
+function renderMoveControls(side,finished){
   const button=$('last-move'), arrow=$('last-move-arrow'), line=$('last-move-line');
-  const move=game.lastMove(), visible=Boolean(move)&&showLastMove&&!travel;
+  const controls=$('replay-controls'),previous=$('replay-previous'),next=$('replay-next');
+  const detailed=$('last-move-detail');
+  button.hidden=finished;
+  controls.hidden=!replayFrame;
+  if(replayFrame){
+    const {index,total,move}=replayFrame;
+    controls.setAttribute('aria-label',t('reviewMoves'));
+    for(const [control,key] of [[previous,'replayPrevious'],[next,'replayNext']]){
+      control.setAttribute('aria-label',t(key));
+      control.title=t(key);
+    }
+    previous.disabled=index===0;next.disabled=index===total;
+    const position=index+' / '+total+(move?' · '+move.san:'');
+    if($('replay-position').textContent!==position)$('replay-position').textContent=position;
+  }
+  const move=replayFrame?replayFrame.move:game.lastMove();
+  const visible=Boolean(move)&&(Boolean(replayFrame)||showLastMove&&!finished&&!travel);
   button.textContent=t(showLastMove?'hideLastMove':'lastMove');
   button.disabled=!move||Boolean(travel);
   button.setAttribute('aria-pressed',String(showLastMove));
-  $('last-move-detail').textContent=visible?move.from+' → '+move.to:'';
+  detailed.textContent=visible?move.from+' → '+move.to:'';
   arrow.toggleAttribute('hidden',!visible);
   if(!visible)return;
   const [x1,y1]=boardPoint(move.from,side),[x2,y2]=boardPoint(move.to,side);
@@ -165,7 +181,21 @@ function clearFinale(){
 function dismissResult(){
   resultDialog.close();
   clearFinale();
-  $('phase').focus({preventScroll:true});
+  clearImpacts();
+  clearPredictionCue();
+  replayFrame=game.replayPosition();
+  render();
+  $('replay-previous').focus({preventScroll:true});
+}
+function stepReplay(offset){
+  if(!replayFrame||showSetup||resultDialog.open||rules.open)return;
+  const frame=game.replayPosition(replayFrame.index+offset);
+  if(!frame)return;
+  const focused=document.activeElement;
+  replayFrame=frame;
+  render();
+  if(focused===$('replay-previous')&&focused.disabled)$('replay-next').focus({preventScroll:true});
+  if(focused===$('replay-next')&&focused.disabled)$('replay-previous').focus({preventScroll:true});
 }
 function finishWithoutMotionIfOff(){
   if(selectedEffects()!=='off'||!finaleScene||finaleScene.ready)return;
@@ -211,7 +241,7 @@ function showCollapse(loser,side){
   });
 }
 function updateFinale(outcome,side,prediction){
-  if(!outcome||travel||rules.open)return;
+  if(!outcome||travel||rules.open||replayFrame)return;
   const summary=resultSummary(outcome,side,prediction);
   $('result-title').textContent=t(summary.title);
   $('result-board').textContent=t(summary.board);
@@ -361,7 +391,7 @@ function renderBoard(side){
   const positions=displaySquares(side);
   if(!focusSquare)focusSquare=positions[0];
   const hadFocus=board.contains(document.activeElement);
-  const pieces=new Map(game.board().flat().filter(Boolean).map(piece=>[piece.square,piece]));
+  const pieces=new Map((replayFrame?.board??game.board()).flat().filter(Boolean).map(piece=>[piece.square,piece]));
   const targets=selected?new Set(game.legal(selected).map(m=>m.slice(2,4))):new Set();
   const interactive=!travel&&['player','guess'].includes(game.phase());
   const match=predictionCue;
@@ -447,6 +477,7 @@ async function start(){
     chosen=toss[0]%2?'b':'w';coin=chosen;flipping=false;
   }
   activeSearch?.abort();activeSearch=null;cancelTravel();clearImpacts();clearFinale();clearPredictionCue();showLastMove=false;
+  replayFrame=null;
   game=createGame({mode:data.get('mode'),side:chosen,difficulty:data.get('difficulty')});
   engineFailed=false;selected=null;focusSquare=null;showSetup=false;
   persist();render();$('phase').focus({preventScroll:true});void requestReply();
@@ -469,7 +500,9 @@ $('move-effects').addEventListener('click',()=>{
   clearImpacts();finishWithoutMotionIfOff();savePreferences(storage,prefs);render();
 });
 $('move-speed').addEventListener('click',()=>{prefs.speed=prefs.speed==='slow'?'normal':'slow';savePreferences(storage,prefs);render();});
-$('last-move').addEventListener('click',()=>{if(!travel&&game?.lastMove()){showLastMove=!showLastMove;render();}});
+$('last-move').addEventListener('click',()=>{if(!travel&&game?.lastMove()&&!game.outcome()){showLastMove=!showLastMove;render();}});
+$('replay-previous').addEventListener('click',()=>stepReplay(-1));
+$('replay-next').addEventListener('click',()=>stepReplay(1));
 $('board-style').addEventListener('click',()=>{prefs.style=prefs.style==='grimdark'?'classic':'grimdark';savePreferences(storage,prefs);render();});
 $('board-size').addEventListener('click',()=>{prefs.large=!prefs.large;savePreferences(storage,prefs);render();});
 function setRules(closed){
