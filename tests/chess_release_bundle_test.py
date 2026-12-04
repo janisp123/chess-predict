@@ -18,7 +18,8 @@ class ReleaseBundleTest(unittest.TestCase):
         self.root.mkdir()
         for path, content in {
             "social/chess-predict-v1.jpg": "image fixture",
-            "index.html": '<script src="/assets/index-test1234.js"></script><link href="/assets/index-test5678.css">',
+            "index.html": (f'<meta name="chess-build-info" content="public_v1_04122026_11.34" data-source="{REV}">'
+                           '<script src="/assets/index-test1234.js"></script><link href="/assets/index-test5678.css">'),
             "assets/index-test1234.js": "/* app */",
             "assets/index-test5678.css": "/* styles */",
             **{"assets/favicon-"+color+"-test1234.svg": "<svg/>" for color in ("green", "blue", "amber", "violet")},
@@ -47,6 +48,18 @@ class ReleaseBundleTest(unittest.TestCase):
             self.assertEqual(set(archive.namelist()), set(meta["files"]) | {"chess-release.json"})
             for name, digest in meta["files"].items():
                 self.assertEqual(digest, hashlib.sha256(archive.read(name)).hexdigest())
+
+    def test_reject_stale_missing_or_duplicate_build_metadata(self):
+        article = self.root / "index.html"
+        fixture = article.read_text()
+        stale = fixture.replace(REV, "b" * 40)
+        missing = fixture.replace("chess-build-info", "not-build-info")
+        malformed = fixture.replace("public_v1_", "local_dev_")
+        for changed in (stale, missing, malformed, fixture + fixture):
+            article.write_text(changed)
+            with self.assertRaisesRegex(BundleError, "build information"):
+                pack(self.root, self.out, REV)
+            self.assertFalse(self.out.exists())
 
     def test_refuse_unlisted_files_and_removed_licence(self):
         extra = self.root / "private.txt"

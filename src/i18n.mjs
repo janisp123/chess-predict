@@ -1,5 +1,6 @@
 export const STRINGS={
  en:{
+  buildInfo:'Build information',buildRiga:'Build ID (Riga time)',buildCommit:'Checked source commit',buildUnavailable:'No checked release information is available for this build.',
   totalVictory:'Total Victory',boardVictory:'Board Victory',boardDefeat:'Board Defeat',boardDraw:'Board Draw',
   resultBoardLabel:'Board',resultPredictionsLabel:'Predictions',resultWin:'You win',resultLoss:'You lose',resultDraw:'Draw',resultDrawLoss:'Draw (counts as a loss)',reviewMoves:'Review moves',replayPrevious:'Previous move',replayNext:'Next move',
   effects:'Effects',effectsBoth:'Both',effectsOff:'Off',effectsLanding:'Landing',effectsCaptures:'Captures',
@@ -32,6 +33,7 @@ export const STRINGS={
   q:'Queen',r:'Rook',b:'Bishop',n:'Knight',p:'Pawn',k:'King'
  },
  lv:{
+  buildInfo:'Versijas informācija',buildRiga:'Būvējuma ID (Rīgas laiks)',buildCommit:'Pārbaudītā avota Git revīzija',buildUnavailable:'Šim būvējumam nav informācijas par pārbaudītu laidienu.',
   totalVictory:'Pilnīga uzvara',boardVictory:'Uzvara šahā',boardDefeat:'Zaudējums šahā',boardDraw:'Neizšķirts šahā',
   resultBoardLabel:'Šahs',resultPredictionsLabel:'Prognozes',resultWin:'Tu uzvarēji',resultLoss:'Tu zaudēji',resultDraw:'Neizšķirts',resultDrawLoss:'Neizšķirts (skaitās kā zaudējums)',reviewMoves:'Pārskatīt gājienus',replayPrevious:'Iepriekšējais gājiens',replayNext:'Nākamais gājiens',
   effects:'Efekti',effectsBoth:'Abi',effectsOff:'Izslēgti',effectsLanding:'Piezemēšanās',effectsCaptures:'Sišana',
@@ -64,6 +66,7 @@ export const STRINGS={
   q:'Dāma',r:'Tornis',b:'Laidnis',n:'Zirgs',p:'Bandinieks',k:'Karalis'
  },
  ru:{
+  buildInfo:'Информация о сборке',buildRiga:'ID сборки (время Риги)',buildCommit:'Проверенный коммит',buildUnavailable:'Для этой сборки нет данных о проверенном выпуске.',
   totalVictory:'Полная победа',boardVictory:'Победа в шахматах',boardDefeat:'Поражение в шахматах',boardDraw:'Ничья в шахматах',
   resultBoardLabel:'Шахматы',resultPredictionsLabel:'Прогнозы',resultWin:'Ты победил',resultLoss:'Ты проиграл',resultDraw:'Ничья',resultDrawLoss:'Ничья (считается поражением)',reviewMoves:'Просмотреть ходы',replayPrevious:'Предыдущий ход',replayNext:'Следующий ход',
   effects:'Эффекты',effectsBoth:'Оба',effectsOff:'Выкл.',effectsLanding:'Приземление',effectsCaptures:'Взятие',

@@ -1,6 +1,7 @@
 """Pack only checked, public Chess files. No deployment or credentials."""
 import argparse
 import hashlib
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -19,10 +20,34 @@ ASSET = re.compile(r"assets/index-[A-Za-z0-9_-]{6,32}\.(js|css)\Z")
 ICON = re.compile(r"assets/favicon-(green|blue|amber|violet)-[A-Za-z0-9_-]{6,32}\.svg\Z")
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 MAX_BYTES = 4 * 1024 * 1024
+BUILD_ID = re.compile(r"public_v1_[0-9]{8}_[0-9]{2}\.[0-9]{2}\Z")
 
 
 class BundleError(ValueError):
     pass
+
+
+class BuildMeta(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.matches = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "meta" and ("name", "chess-build-info") in attrs:
+            values = dict(attrs)
+            if len(values) != len(attrs):
+                raise BundleError("duplicate Chess build metadata attributes")
+            self.matches.append(values)
+
+
+def verify_build_meta(html, commit):
+    parser = BuildMeta()
+    parser.feed(html.decode("utf-8"))
+    parser.close()
+    if (len(parser.matches) != 1
+        or parser.matches[0].get("data-source") != commit
+        or not BUILD_ID.fullmatch(parser.matches[0].get("content") or "")):
+        raise BundleError("Chess HTML build information does not match the checked source")
 
 
 def collect(root):
@@ -65,6 +90,7 @@ def pack(root, output, commit):
     if output.is_symlink():
         raise BundleError("output cannot be a symbolic link")
     files = collect(root)
+    verify_build_meta(files["index.html"], commit)
     files["chess-build.txt"] = (commit + "\n").encode()
     records = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
     manifest = {"schema": 1, "app": "chess-predict", "commit": commit, "files": records}
