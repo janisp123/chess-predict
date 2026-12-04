@@ -28,3 +28,7 @@ Current task: CHESS-019. Earlier sections are historical candidate notes.
 - Last Move repeats from the pre-move position. Post-game arrows step forward or backward through the actual board history. Forward captures reuse the current Effects setting; backward travel restores the capture. Input pauses during the two-second playback; no history is changed.
 - Draw results never award a victory, and the visual finale crumbles both armies together. Turning Effects off still skips the finale.
 - Next: verify pull-request checks and wait for owner merge/deploy commands.
+
+## CHESS-020: discreet build information
+- Top-left ⓘ opens EN/LV/RU build details without modifying the game. The ID uses the checked source commit's timestamp in Riga time and shows its full SHA.
+- Metadata lives in built HTML; the package rejects missing, stale or duplicate metadata and retains the existing plain SHA build marker. Local development with no checked source shows no verified build information.

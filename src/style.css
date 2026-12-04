@@ -200,3 +200,13 @@ main{position:relative;z-index:1}
 .result-row{display:flex;justify-content:space-between;align-items:center;gap:.45rem;padding:.65rem .25rem;border-top:1px solid var(--edge)}
 .result-row dt{color:var(--muted)}
 .result-row dd{margin:0;font-weight:720}
+
+/* Small icon, comfortably actionable even at narrow widths. */
+.build-info-button{display:grid;place-items:center;min-inline-size:2rem;min-block-size:2rem;margin:0;padding:0;border:1px solid transparent;background:transparent;color:var(--muted);font-size:1.05rem}
+.build-info-button:hover,.build-info-button:focus-visible{color:var(--accent)}
+#build-info-panel{box-sizing:border-box;inline-size:min(25rem,calc(100% - 2rem));padding:1.25rem;background:var(--bg);color:#eff7f3;border:1px solid var(--edge);border-radius:.7rem}
+#build-info-panel::backdrop{background:#0009}
+#build-info-panel h2{margin-block:0 .9rem}
+#build-info-panel dt{color:var(--muted);margin-block-start:.8rem}
+#build-info-panel dd{margin:.25rem 0 0;overflow-wrap:anywhere;user-select:text}
+#build-info-panel form{margin-block-start:1rem}

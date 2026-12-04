@@ -15,6 +15,16 @@ import {boardPoint, moveTracks, SLOW_MOVE_MS, pieceLanding, slowFrames} from './
 const $=id=>document.getElementById(id);
 const setup=$('setup'),board=$('board'),dialog=$('promotion'),gameRegion=$('game');
 const rules=$('rules-panel'),resultDialog=$('result-dialog'),finaleLayer=$('finale-layer');
+const buildInfo=$('build-info-panel'),buildToggle=$('build-info-toggle');
+const buildMeta=document.querySelector('meta[name="chess-build-info"]');
+const buildId=buildMeta?.content??'',buildCommit=buildMeta?.dataset.source??'';
+if(/^public_v1_[0-9]{8}_[0-9]{2}\.[0-9]{2}$/.test(buildId)&&/^[0-9a-f]{40}$/.test(buildCommit)){
+  $('build-info-id').textContent=buildId;
+  $('build-info-commit').textContent=buildCommit;
+  $('build-info-data').hidden=false;
+  $('build-info-unavailable').hidden=true;
+}
+buildToggle.addEventListener('click',()=>buildInfo.showModal());
 $('rules-sword').append($('phase-token').querySelector('.phase-sword').cloneNode(true));
 $('rules-question').append($('phase-token').querySelector('.phase-question').cloneNode(true));
 const rain=createPredictionRain($('prediction-rain'));
@@ -68,6 +78,8 @@ function render(){
   document.documentElement.classList.toggle('large-board',prefs.large);
   document.documentElement.style.setProperty('--accent',PALETTE[prefs.color]);
   document.querySelectorAll('[data-t]').forEach(node=>{node.textContent=t(node.dataset.t);});
+  buildToggle.setAttribute('aria-label',t('buildInfo'));
+  buildToggle.title=t('buildInfo');
   document.querySelectorAll('button.lang').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lang===prefs.lang)));
   const homeLocales={en:'/',lv:'/lv/',ru:'/ru/'};
   $('back-main').href='https://paegle.dev'+homeLocales[prefs.lang];

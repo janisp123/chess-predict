@@ -1,0 +1,30 @@
+import {test,expect} from '@playwright/test';
+
+test('a keyboard or pointer can see checked build information, close it, and keep the game', async ({page})=>{
+  await page.setViewportSize({width:360,height:700});
+  await page.goto('/');
+  const button=page.getByRole('button',{name:'Build information'});
+  await expect(button).toBeVisible();
+  expect((await button.boundingBox()).x).toBeLessThan(42);
+  await button.focus();
+  await page.keyboard.press('Enter');
+  const box=page.getByRole('dialog',{name:'Build information'});
+  await expect(box).toBeVisible();
+  await expect(box.locator('#build-info-id')).toHaveText(/^public_v1_[0-9]{8}_[0-9]{2}\.[0-9]{2}$/);
+  await expect(box.locator('#build-info-commit')).toHaveText(/^[0-9a-f]{40}$/);
+  await expect(box.getByText('Build ID (Riga time)')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(button).toBeFocused();
+  await page.getByLabel('Classic chess').check();
+  await page.getByRole('button',{name:'Start game'}).click();
+  const key='chess-predict:active:v1';
+  const save=await page.evaluate(key=>localStorage.getItem(key),key);
+  await page.getByRole('button',{name:'LV',exact:true}).click();
+  await page.getByRole('button',{name:'Versijas informācija'}).click();
+  const lvBox=page.getByRole('dialog',{name:'Versijas informācija'});
+  await expect(lvBox.getByText('Būvējuma ID (Rīgas laiks)')).toBeVisible();
+  await lvBox.getByRole('button',{name:'Aizvērt'}).click();
+  await expect(lvBox).toBeHidden();
+  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(save);
+});
