@@ -31,3 +31,7 @@ Read [docs/MEMORY_PROTOCOL.md](docs/MEMORY_PROTOCOL.md). Bind the exact reposito
 ## Project-specific rules
 
 Chess Predict is an independently deployable browser-only game. Current scope and tests are defined in the first-build design and plan under docs/superpowers/. No real user data, account, backend, runtime CDN, or shared credentials. No release without separate Owner approval and verified licensing, exact CI, mobile browser checks and production health; do not merge without explicit M for this task.
+
+## Release lookup
+
+Production: [Chess Predict](https://chess.paegle.dev/). Use the [current checkpoint](docs/WORK_CHECKPOINT.md) to verify the correct target and build; generic release guidance is in the [public starter checklist](https://github.com/janisp123/ai-project-template-public/blob/main/docs/NEW_PROJECT_SETUP.md#choose-and-record-the-release-target). No change to approval or release gates.
