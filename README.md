@@ -11,6 +11,10 @@ Play a regular game against an AI, or compete against it to predict each otherâ€
 - One active game is saved in this browser. New Game replaces it when you start the replacement; clearing site storage removes it. No accounts, trackers, database or saved games on a server.
 - EN/LV/RU and four colour choices. A link from another site may set launch preferences using `#lang=lv&color=blue`; this applies for that visit without overwriting existing preference storage. Direct visits work without the homepage.
 
+## Why this hosting
+
+I hosted Chess Predict on my VPS to learn to deploy a real site on its own HTTPS subdomain before tackling a game with accounts. It's a static browser game and doesn't require a VPS to run. [Portfolio hosting choices](https://github.com/janisp123#why-i-host-projects-differently).
+
 ## Run locally
 
 Requires Node.js 22.12 or later (CI uses 24). From the repository:
