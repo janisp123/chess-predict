@@ -141,3 +141,13 @@ Owner approved a standalone Discord/social preview image with the game's dark bo
 - 2026-12-03 | CHESS-018 | dot | STARTED: add read-only board replay to finished games; preserve Last move during play. Baseline: `d16e3fed23c136ba182c27333badc7c5c11afb7f`.
 
 - 2026-12-03 | CHESS-019 | dot | STARTED: animate Last Move and review navigation; crumble both colours on draws. Baseline: `247ced770f0415c923c797fde77630fbf020b5a2`.
+
+### 2026-12-10 · App footer credit — LOCAL VERIFIED (not released)
+
+The app credit uses paegle.dev · 2026. A phone-sized browser verified the link opens separately without a referrer. No publication.
+
+### 2026-12-10 · App footer browser checks — STARTED
+
+Correct the browser-test selectors and expectations for the draft footer. No runtime, distribution package or release changes in this follow-up.
+
+Focused Chromium test confirmed both site links open separately, with no opener, and leave the saved game unchanged. Production build and 37 unit checks passed. GitHub checks pending; draft only.

@@ -70,6 +70,8 @@ dialog::backdrop{background:#000a}
 #back-main{font-family:ui-monospace,monospace;text-decoration:none;padding-inline:.25rem .4rem}
 #back-main:hover{text-decoration:underline}
 .brand-bar .profile-link{min-width:44px}
+.project-credit{text-align:center;margin-block:1.5rem .5rem;font-size:.85rem}
+.project-credit a{color:inherit}
 .brand-bar svg{width:1.04rem;height:1.04rem}
 .title-row{width:100%;justify-content:space-between}
 
