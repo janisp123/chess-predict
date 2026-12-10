@@ -168,7 +168,8 @@ test('masthead matches the homepage destinations and uses the selected locale',a
  await page.setViewportSize({width:320,height:680});await page.goto('/');
  const back=page.getByRole('link',{name:'Back to paegle.dev'});
  await expect(back).toHaveAttribute('href','https://paegle.dev/');
- await expect(page.getByRole('link',{name:'GitHub'})).toHaveAttribute('href','https://github.com/janisp123');
+ await expect(page.getByRole('link',{name:'GitHub'})).toHaveCount(0);
+ await expect(page.locator('footer').getByRole('link',{name:'paegle.dev',exact:true})).toHaveAttribute('href','https://paegle.dev/');
  await expect(page.getByRole('link',{name:'Email'})).toHaveAttribute('href','mailto:janis@paegle.dev');
  await page.getByRole('button',{name:'RU',exact:true}).click();
  await expect(page.locator('#back-main')).toHaveAttribute('href','https://paegle.dev/ru/');
@@ -332,10 +333,9 @@ test('checkmate is prominent and uses the selected page accent',async({page})=>{
 
 test('main and profile links leave an active game in its tab',async({page,context})=>{
  await context.route('https://paegle.dev/**',r=>r.fulfill({body:'Homepage destination'}));
- await context.route('https://github.com/janisp123',r=>r.fulfill({body:'GitHub destination'}));
  await page.goto('/');await page.getByLabel('Classic chess').check();await page.getByRole('button',{name:'Start game'}).click();
  const start=page.url(),snapshot=await saved(page);
- for(const label of ['Back to paegle.dev','GitHub']){
+ for(const label of ['Back to paegle.dev','paegle.dev']){
   const [popup]=await Promise.all([page.waitForEvent('popup'),page.getByRole('link',{name:label}).click()]);
   await popup.waitForLoadState('domcontentloaded');expect(popup.url()).not.toBe(start);await popup.close();
   expect(page.url()).toBe(start);expect(await saved(page)).toBe(snapshot);
