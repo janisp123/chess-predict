@@ -331,13 +331,19 @@ test('checkmate is prominent and uses the selected page accent',async({page})=>{
  expect(actual.size).toBeGreaterThan(20);
 });
 
-test('main and profile links leave an active game in its tab',async({page,context})=>{
+test('homepage links leave an active game in its tab',async({page,context})=>{
  await context.route('https://paegle.dev/**',r=>r.fulfill({body:'Homepage destination'}));
  await page.goto('/');await page.getByLabel('Classic chess').check();await page.getByRole('button',{name:'Start game'}).click();
  const start=page.url(),snapshot=await saved(page);
- for(const label of ['Back to paegle.dev','paegle.dev']){
-  const [popup]=await Promise.all([page.waitForEvent('popup'),page.getByRole('link',{name:label}).click()]);
-  await popup.waitForLoadState('domcontentloaded');expect(popup.url()).not.toBe(start);await popup.close();
+ const links=[
+  page.getByRole('link',{name:'Back to paegle.dev',exact:true}),
+  page.locator('footer').getByRole('link',{name:'paegle.dev',exact:true}),
+ ];
+ for(const link of links){
+  const [popup]=await Promise.all([page.waitForEvent('popup'),link.click()]);
+  await popup.waitForURL('https://paegle.dev/',{waitUntil:'domcontentloaded'});
+  expect(await popup.evaluate(()=>window.opener === null)).toBe(true);
+  await popup.close();
   expect(page.url()).toBe(start);expect(await saved(page)).toBe(snapshot);
  }
  await expect(page.getByRole('link',{name:'Email'})).toHaveAttribute('target','_blank');
