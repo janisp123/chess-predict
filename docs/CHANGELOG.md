@@ -151,3 +151,7 @@ The app credit uses paegle.dev · 2026. A phone-sized browser verified the link 
 Correct the browser-test selectors and expectations for the draft footer. No runtime, distribution package or release changes in this follow-up.
 
 Focused Chromium test confirmed both site links open separately, with no opener, and leave the saved game unchanged. Production build and 37 unit checks passed. GitHub checks pending; draft only.
+
+## 2026-12-11 — AUDIT-P1 STARTED (dot)
+
+Owner approved documentation-only checkpoint reconciliation and offline validation. Baseline `60dfa943a29206e469508e6ddbf504f4efc4c581`. No merge, deployment, runtime, permission or setting changes. No tests had run at start.
