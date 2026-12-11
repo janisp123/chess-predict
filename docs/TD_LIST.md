@@ -115,9 +115,11 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Added by: dot (Owner request).
 - Implemented by: dot (candidate only).
 
+## Completed status correction
+
 ### CHESS-019 — Animate move playback and draw finales
-- Status: IN_REVIEW; not merged or deployed.
+- Status: DONE in Git. [#3](https://github.com/janisp123/chess-predict/pull/3) merged at `6aece06a0439b67c1d8f960ebd1b1696da9534eb`. Do not select this work again. Current live deployment was not rechecked for this reconciliation.
 - Last Move and post-game Previous/Next use a two-second animation independent of game speed. Forward captures reuse the crush effect, rewinding restores captured pieces, and the active arrow uses the site accent. No board arrows or changes to saved progress.
 - Draws count as a loss. With finale effects on, both sides crumble from their kings before the draw dialog; a finished game still opens review after reload.
 - Added by: dot (Owner request).
-- Implemented by: dot (candidate only).
+- Implemented by: dot (merged; see PR #3).
