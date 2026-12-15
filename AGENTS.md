@@ -1,5 +1,10 @@
 # Agent instructions — customize for this project
 
+## Execution focus (Owner, 2026-12-15)
+
+One explicit owner-selected objective per worker. Dot (`dt`), Chat (`chat`), Work (`cw`) and Codex (`codex`) are distinct workers. Owner STOP/PAUSE overrides old approvals and scheduled prompts. A wake is a notification, never task authority. Finish the current authorized objective and in-scope dependency steps; on a genuine blocker record one next action and park, without automatically switching projects or unrelated tasks. Backlog entries and historical evidence are navigation, not authorization. Read the compact current task/checkpoint first; verify exact PR and evidence. Preserve stronger project-specific security, privacy, independent review, CI and release gates.
+
+
 ## Project protocol v1.0 — operating update (2026-11-29)
 
 Before every project-specific action fetch current remote `main:docs/TD_LIST.md` first, then this file, checkpoint, decisions, [shared protocol](docs/AGENT_PROTOCOL.md), current main, relevant files and open PRs. GitHub is the source of truth. Owner = final approver; chat = ChatGPT; cw = ChatGPT Work; codex = Codex. Preserve attribution. Task entries alone are not authorization.
