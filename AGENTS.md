@@ -1,13 +1,12 @@
 # Agent instructions — customize for this project
 
-## Execution focus (Owner, 2026-12-15)
+## Task-specific rule lookup
 
-One explicit owner-selected objective per worker. Dot (`dt`), Chat (`chat`), Work (`cw`) and Codex (`codex`) are distinct workers. Owner STOP/PAUSE overrides old approvals and scheduled prompts. A wake is a notification, never task authority. Finish the current authorized objective and in-scope dependency steps; on a genuine blocker record one next action and park, without automatically switching projects or unrelated tasks. Backlog entries and historical evidence are navigation, not authorization. Read the compact current task/checkpoint first; verify exact PR and evidence. Preserve stronger project-specific security, privacy, independent review, CI and release gates.
-
+Before each new or resumed task, fetch the current remote [TD entry](docs/TD_LIST.md) and [checkpoint](docs/WORK_CHECKPOINT.md); read the mandatory authority, STOP, safety and release rules here and in the local project protocol. Verify the exact revision and overlapping PRs. Then read the complete applicable sections, including exceptions and dependencies, from the local [project protocol](docs/AGENT_PROTOCOL.md), [memory protocol](docs/MEMORY_PROTOCOL.md), and [decisions](docs/DECISIONS.md). Skip unrelated history. If a necessary rule is missing or conflicts, hold the affected action. This navigation does not change approvals or local safeguards.
 
 ## Project protocol v1.0 — operating update (2026-11-29)
 
-Before every project-specific action fetch current remote `main:docs/TD_LIST.md` first, then this file, checkpoint, decisions, [shared protocol](docs/AGENT_PROTOCOL.md), current main, relevant files and open PRs. GitHub is the source of truth. Owner = final approver; chat = ChatGPT; cw = ChatGPT Work; codex = Codex. Preserve attribution. Task entries alone are not authorization.
+Follow the task-specific lookup above; verify current main and overlapping PRs. GitHub is the source of truth. Owner = final approver; chat = ChatGPT; cw = ChatGPT Work; codex = Codex. Preserve attribution. Task entries alone are not authorization.
 
 ## MEMORY-001 — shared durable project memory (Owner, 2026-11-30)
 
