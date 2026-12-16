@@ -1,5 +1,7 @@
 # Chess Predict
 
+**[Play Chess Predict](https://chess.paegle.dev/)**
+
 Play a regular game against an AI, or compete against it to predict each other’s next move. The chess result and prediction result are independent.
 
 - Pick White, Black, or a coin flip. White always moves first.
@@ -29,6 +31,6 @@ npx --no-install playwright install chromium
 npm run test:browser
 ```
 
-The build produces `dist/`. Serve that directory as static files at the configured site's root with correct JavaScript and WebAssembly MIME types over HTTPS. The engine is same-origin and does not need cross-origin isolation headers. Configure any strict Content Security Policy for the engine's worker and WebAssembly requirements, then test the exact served headers with a real game. No live DNS or route is part of this candidate. See the [third-party and release notes](docs/THIRD_PARTY.md) before publishing.
+The build produces `dist/`. Serve that directory as static files at the configured site's root with correct JavaScript and WebAssembly MIME types over HTTPS. The engine is same-origin and does not need cross-origin isolation headers. Configure any strict Content Security Policy for the engine's worker and WebAssembly requirements, then test the exact served headers with a real game. Local build and browser checks do not change the live site. See the [third-party and release notes](docs/THIRD_PARTY.md) before publishing.
 
 [Implementation plan](docs/superpowers/plans/2026-12-03-chess-predict.md) · [Current checkpoint](docs/WORK_CHECKPOINT.md)
