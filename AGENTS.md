@@ -1,8 +1,12 @@
 # Agent instructions — customize for this project
 
+## Task-specific rule lookup
+
+Before each new or resumed task, fetch the current remote [TD entry](docs/TD_LIST.md) and [checkpoint](docs/WORK_CHECKPOINT.md); read the mandatory authority, STOP, safety and release rules here and in the local project protocol. Verify the exact revision and overlapping PRs. Then read the complete applicable sections, including exceptions and dependencies, from the local [project protocol](docs/AGENT_PROTOCOL.md), [memory protocol](docs/MEMORY_PROTOCOL.md), and [decisions](docs/DECISIONS.md). Skip unrelated history. If a necessary rule is missing or conflicts, hold the affected action. This navigation does not change approvals or local safeguards.
+
 ## Project protocol v1.0 — operating update (2026-11-29)
 
-Before every project-specific action fetch current remote `main:docs/TD_LIST.md` first, then this file, checkpoint, decisions, [shared protocol](docs/AGENT_PROTOCOL.md), current main, relevant files and open PRs. GitHub is the source of truth. Owner = final approver; chat = ChatGPT; cw = ChatGPT Work; codex = Codex. Preserve attribution. Task entries alone are not authorization.
+Follow the task-specific lookup above; verify current main and overlapping PRs. GitHub is the source of truth. Owner = final approver; chat = ChatGPT; cw = ChatGPT Work; codex = Codex. Preserve attribution. Task entries alone are not authorization.
 
 ## MEMORY-001 — shared durable project memory (Owner, 2026-11-30)
 
