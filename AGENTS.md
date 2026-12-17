@@ -39,3 +39,7 @@ Chess Predict is an independently deployable browser-only game. Current scope an
 ## Release lookup
 
 Production: [Chess Predict](https://chess.paegle.dev/). Use the [current checkpoint](docs/WORK_CHECKPOINT.md) to verify the correct target and build; generic release guidance is in the [public starter checklist](https://github.com/janisp123/ai-project-template-public/blob/main/docs/NEW_PROJECT_SETUP.md#choose-and-record-the-release-target). No change to approval or release gates.
+
+## Operational communication
+
+Use [Attribution and handoffs](https://github.com/janisp123/ai-project-template-public/blob/main/docs/AGENT_PROTOCOL.md#attribution-and-handoffs) for status, next action, copyable relays, reserved approval controls and worker onboarding. Keep all project-specific safeguards; hold the affected action if mandatory rules can't be read.
