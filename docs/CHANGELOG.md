@@ -140,6 +140,8 @@ Owner approved a standalone Discord/social preview image with the game's dark bo
 
 - 2026-12-03 | CHESS-018 | dot | STARTED: add read-only board replay to finished games; preserve Last move during play. Baseline: `d16e3fed23c136ba182c27333badc7c5c11afb7f`.
 
+- 2026-12-20 | CHESS-001–018 | Codex | STARTED: reconcile the completed game tasks above against merged PRs and archive stale TD statuses. Baseline `a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0`. Records only.
+
 - 2026-12-03 | CHESS-019 | dot | STARTED: animate Last Move and review navigation; crumble both colours on draws. Baseline: `247ced770f0415c923c797fde77630fbf020b5a2`.
 
 ### 2026-12-10 · App footer credit — LOCAL VERIFIED (not released)
