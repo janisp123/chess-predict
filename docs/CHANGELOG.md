@@ -144,3 +144,25 @@ Owner approved a standalone Discord/social preview image with the game's dark bo
 
 ## 2026-12-04 — CHESS-020 STARTED (dot)
 Add an accessible build-info control to the start screen. Release identity must match the packaged checked commit; display its commit timestamp in Riga time. No game state, release or hosting changes.
+### 2026-12-10 · App footer credit — LOCAL VERIFIED (not released)
+
+The app credit uses paegle.dev · 2026. A phone-sized browser verified the link opens separately without a referrer. No publication.
+
+### 2026-12-10 · App footer browser checks — STARTED
+
+Correct the browser-test selectors and expectations for the draft footer. No runtime, distribution package or release changes in this follow-up.
+
+Focused Chromium test confirmed both site links open separately, with no opener, and leave the saved game unchanged. Production build and 37 unit checks passed. GitHub checks pending; draft only.
+
+## 2026-12-11 — AUDIT-P1 STARTED (dot)
+
+Owner approved documentation-only checkpoint reconciliation and offline validation. Baseline `60dfa943a29206e469508e6ddbf504f4efc4c581`. No merge, deployment, runtime, permission or setting changes. No tests had run at start.
+
+### AUDIT-P1 — documentation reconciliation candidate (dot)
+
+Corrected CHESS-019 using [#3](https://github.com/janisp123/chess-predict/pull/3) merge `6aece06` and recorded the separate [#9](https://github.com/janisp123/chess-predict/pull/9) footer merge. The checkpoint distinguishes open PRs from completed integration; no new live claim.
+
+Verification: exact remote PR metadata and local documentation assertions checked. No application or live tests run; candidate remains for review. No runtime, settings, merge or deployment changes.
+
+## 2026-12-20 — CHESS-020 continuation STARTED (Codex)
+Recorded the start at `5e4c606` before reconciling draft #4 with main. Verify the full browser suite with the merged footer and checked build identity. No release action.

@@ -36,7 +36,9 @@ test('all game header links open in a separate context',async()=>{
  const masthead=html.match(/<div class="brand-bar"[^>]*>([\s\S]*?)<\/div>/)?.[1];
  assert.ok(masthead);
  const links=[...masthead.matchAll(/<a\b[^>]*>/g)].map(m=>m[0]);
- assert.equal(links.length,5);
+ assert.equal(links.length,4);
+ assert.doesNotMatch(masthead,/github\.com/);
+ assert.match(html,/<footer class="project-credit"><a href="https:\/\/paegle\.dev\/"[^>]*>paegle\.dev<\/a> · 2026<\/footer>/);
  for(const link of links){
   assert.match(link,/target="_blank"/);
   assert.match(link,/rel="noopener noreferrer"/);

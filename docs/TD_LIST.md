@@ -6,17 +6,17 @@
 
 MEMORY-001: read the opening index and relevant task; consult [WORK_CHECKPOINT.md](WORK_CHECKPOINT.md) for current branch/PR and [MEMORY_PROTOCOL.md](MEMORY_PROTOCOL.md) for recovery. Historical evidence stays outside the active backlog.
 
-Current task: CHESS-019. Template-maintenance PRs are not inherited project tasks.
+Production: [Chess Predict](https://chess.paegle.dev/). Start with the [checkpoint](WORK_CHECKPOINT.md) and current PRs before resuming historical candidates below. Do not infer automation or a live build from a merge. Template-maintenance PRs are not inherited project tasks.
 
 ## Active backlog
 
 ### CHESS-001 — First playable Chess Predict
-- Status: IN_REVIEW / first candidate locally tested; not merged or deployed.
+- Status: DONE. [First playable PR #1](https://github.com/janisp123/chess-predict/pull/1) merged on 2026-12-03; the production game is live. This is not a claim that the first merge hash is still what production serves.
 - Owner approved planning and execution on 2026-12-03.
 - Goal and acceptance: first-build design and test plan in docs/superpowers/.
 - Dependencies: pinned chess rules/engine; live hosting and licensing verification are separate gates.
 - Added by: dot (Owner request).
-- Implemented by: dot (candidate only; integration pending).
+- Implemented by: dot (merged; see PR #1).
 
 For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PARTIAL/BLOCKED/IN_REVIEW/DONE), dependencies, **Added by: chat/cw/codex/Owner**, and **Implemented by: Not yet** until verified. Preserve task attribution when another agent edits it. Completed work belongs in `docs/CHANGELOG.md`, not indefinitely here.
 
@@ -115,9 +115,11 @@ For each task, use a stable ID, clear goal, acceptance criteria, status (TODO/PA
 - Added by: dot (Owner request).
 - Implemented by: dot (candidate only).
 
+## Completed status correction
+
 ### CHESS-019 — Animate move playback and draw finales
-- Status: IN_REVIEW; not merged or deployed.
+- Status: DONE in Git. [#3](https://github.com/janisp123/chess-predict/pull/3) merged at `6aece06a0439b67c1d8f960ebd1b1696da9534eb`. Do not select this work again. Current live deployment was not rechecked for this reconciliation.
 - Last Move and post-game Previous/Next use a two-second animation independent of game speed. Forward captures reuse the crush effect, rewinding restores captured pieces, and the active arrow uses the site accent. No board arrows or changes to saved progress.
 - Draws count as a loss. With finale effects on, both sides crumble from their kings before the draw dialog; a finished game still opens review after reload.
 - Added by: dot (Owner request).
-- Implemented by: dot (candidate only).
+- Implemented by: dot (merged; see PR #3).

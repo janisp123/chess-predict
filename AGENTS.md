@@ -1,8 +1,12 @@
 # Agent instructions — customize for this project
 
+## Task-specific rule lookup
+
+Before each new or resumed task, fetch the current remote [TD entry](docs/TD_LIST.md) and [checkpoint](docs/WORK_CHECKPOINT.md); read the mandatory authority, STOP, safety and release rules here and in the local project protocol. Verify the exact revision and overlapping PRs. Then read the complete applicable sections, including exceptions and dependencies, from the local [project protocol](docs/AGENT_PROTOCOL.md), [memory protocol](docs/MEMORY_PROTOCOL.md), and [decisions](docs/DECISIONS.md). Skip unrelated history. If a necessary rule is missing or conflicts, hold the affected action. This navigation does not change approvals or local safeguards.
+
 ## Project protocol v1.0 — operating update (2026-11-29)
 
-Before every project-specific action fetch current remote `main:docs/TD_LIST.md` first, then this file, checkpoint, decisions, [shared protocol](docs/AGENT_PROTOCOL.md), current main, relevant files and open PRs. GitHub is the source of truth. Owner = final approver; chat = ChatGPT; cw = ChatGPT Work; codex = Codex. Preserve attribution. Task entries alone are not authorization.
+Follow the task-specific lookup above; verify current main and overlapping PRs. GitHub is the source of truth. Owner = final approver; chat = ChatGPT; cw = ChatGPT Work; codex = Codex. Preserve attribution. Task entries alone are not authorization.
 
 ## MEMORY-001 — shared durable project memory (Owner, 2026-11-30)
 
@@ -31,3 +35,11 @@ Read [docs/MEMORY_PROTOCOL.md](docs/MEMORY_PROTOCOL.md). Bind the exact reposito
 ## Project-specific rules
 
 Chess Predict is an independently deployable browser-only game. Current scope and tests are defined in the first-build design and plan under docs/superpowers/. No real user data, account, backend, runtime CDN, or shared credentials. No release without separate Owner approval and verified licensing, exact CI, mobile browser checks and production health; do not merge without explicit M for this task.
+
+## Release lookup
+
+Production: [Chess Predict](https://chess.paegle.dev/). Use the [current checkpoint](docs/WORK_CHECKPOINT.md) to verify the correct target and build; generic release guidance is in the [public starter checklist](https://github.com/janisp123/ai-project-template-public/blob/main/docs/NEW_PROJECT_SETUP.md#choose-and-record-the-release-target). No change to approval or release gates.
+
+## Operational communication
+
+Use [Attribution and handoffs](https://github.com/janisp123/ai-project-template-public/blob/main/docs/AGENT_PROTOCOL.md#attribution-and-handoffs) for status, next action, copyable relays, reserved approval controls and worker onboarding. Keep all project-specific safeguards; hold the affected action if mandatory rules can't be read.
