@@ -1,5 +1,7 @@
 # Current working checkpoint
 
+**CHESS-020 · STARTED 2026-12-20 (Codex continuation).** Owner-authorized full browser regression for [draft #4](https://github.com/janisp123/chess-predict/pull/4) on `feat/chess-build-info`. Verified starting head `066b79fb859fc217935af929469b4ee68ee8a798` and current main `a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0`. Earlier focused checks are recorded in the PR. Next, reconcile main including the app footer, then exercise the checked build through the full browser suite. No M or D.
+
 Current task: CHESS-019. Earlier sections are historical candidate notes.
 
 - Repository: janisp123/chess-predict; canonical main. Draft PR #1. Live base e837b537006293019c0cf42b441f588490002e99 remains unchanged.
