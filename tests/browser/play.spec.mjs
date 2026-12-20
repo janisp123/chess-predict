@@ -9,7 +9,12 @@ test('real Normal engine, prediction resumption, separate stats, local language 
  await expect(page.getByTestId('phase')).toHaveText('Your move.',{timeout:14000});await tap(page,'e2','e4');
  await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
  await page.reload();await expect(page.getByTestId('phase')).toHaveText('Predict the AI’s next move.');
+ const workers=[];
+ page.on('worker',worker=>workers.push(worker));
  await tap(page,'e7','e5');await expect(page.getByTestId('phase')).toHaveText(/Your move/, {timeout:14000});
+ expect(workers).toHaveLength(1);
+ expect(workers[0].url()).toMatch(/stockfish-19-lite-single\.js$/);
+ expect(JSON.parse(await saved(page)).events.slice(-3).map(([kind])=>kind)).toEqual(['g','a','f']);
  await expect(page.getByTestId('score')).toContainText('/ 1');
  const before=await saved(page);await page.getByRole('button',{name:'LV',exact:true}).click();
  await page.locator('#theme').click();
@@ -33,6 +38,13 @@ test('Hard engine opens as White and mobile reset requires starting a replacemen
  await page.getByRole('button',{name:'Back to game'}).click();
  expect(await saved(page)).toBe(before);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ expect(page.workers()).toHaveLength(1);
+ await page.getByRole('button',{name:'New game'}).click();
+ await page.getByLabel('White',{exact:true}).check();
+ await page.getByRole('button',{name:'Replace saved game'}).click();
+ await expect(page.getByTestId('phase')).toHaveText('Your move.');
+ await expect.poll(()=>page.workers().length).toBe(0);
+ expect(JSON.parse(await saved(page)).events).toEqual([]);
 });
 test('launch preferences and Random with reduced motion',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
