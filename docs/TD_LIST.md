@@ -10,6 +10,12 @@ Production: [Chess Predict](https://chess.paegle.dev/). Start with the [checkpoi
 
 ## Active backlog
 
+### CHESS-021 — Reuse Stockfish within a match
+- Status: PARTIAL. The owner requested faster play.
+- Verify one worker across consecutive searches, unchanged search settings, fresh workers after failure or replacement, and no stale moves. Keep both game modes, local saves and prediction timing intact.
+- Added by: codex (Owner request).
+- Implemented by: Not yet.
+
 ### CHESS-001 — First playable Chess Predict
 - Status: DONE. [First playable PR #1](https://github.com/janisp123/chess-predict/pull/1) merged on 2026-12-03; the production game is live. This is not a claim that the first merge hash is still what production serves.
 - Owner approved planning and execution on 2026-12-03.

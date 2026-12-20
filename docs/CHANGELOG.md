@@ -161,3 +161,7 @@ Owner approved documentation-only checkpoint reconciliation and offline validati
 Corrected CHESS-019 using [#3](https://github.com/janisp123/chess-predict/pull/3) merge `6aece06` and recorded the separate [#9](https://github.com/janisp123/chess-predict/pull/9) footer merge. The checkpoint distinguishes open PRs from completed integration; no new live claim.
 
 Verification: exact remote PR metadata and local documentation assertions checked. No application or live tests run; candidate remains for review. No runtime, settings, merge or deployment changes.
+
+## 2026-12-20 — CHESS-021 STARTED (codex)
+
+Owner requested faster play. Starting from `a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0`, reuse Stockfish between successful searches in one match while keeping the existing timing and safeguards. Tests pending.
