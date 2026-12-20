@@ -1,8 +1,14 @@
 # Current working checkpoint
 
-## CHESS-021 • STARTED • 2026-12-20 19:13 UTC
+## CHESS-021 • IN_REVIEW • 2026-12-20 19:19 UTC
 
-Owner requested faster play. Codex is working in `janisp123/chess-predict` on `codex/chess-021-reuse-stockfish` from `main` at `a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0`. Reuse the local Stockfish worker only within a single match. Preserve difficulty, search time, guess order, error recovery and cancellation. Source and tests pending. No merge or release recorded. Next, reproduce repeated starts in the browser, then verify the worker lifecycle.
+**Scope and owner request.** Faster Chess Predict play in `janisp123/chess-predict`. Codex worked from `main` at `a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0` on `codex/chess-021-reuse-stockfish`. The [implementation](https://github.com/janisp123/chess-predict/commit/c650889e643b642f3a8c25173fa43d549b5992bb) is `c650889e643b642f3a8c25173fa43d549b5992bb`. The following checkpoint commit changes documentation only.
+
+**Result.** [The change](CHANGELOG.md#chess-021--worker-reuse-checks) keeps one Stockfish worker through completed searches in a match, with a fresh search state, the same difficulty and 650 ms budget, and no search before a required guess. Failed or cancelled work is discarded. Replacement and page exit release the worker. Source changes are confined to `src/engine.mjs` and `src/app.mjs`.
+
+**Verification.** PASS on the implementation above for 40 Node tests, 37 local Chromium tests, 4 Python archive tests, the build, archive creation, protocol and whitespace. Regression coverage in `tests/platform.test.mjs` and `tests/browser/play.spec.mjs`. Physical devices and production checks NOT RUN. See [the review branch](https://github.com/janisp123/chess-predict/pulls?q=is%3Apr+head%3Acodex%2Fchess-021-reuse-stockfish) for the exact final head, checks and review before integrating. The build-info and task-archive drafts are independent.
+
+**Next.** Verify final-head CI, release artifact and independent review. Preserve [release requirements](../AGENTS.md). No merge or deployment is claimed. Packaging alone does not establish a production delivery route.
 
 ## Prior integration record
 

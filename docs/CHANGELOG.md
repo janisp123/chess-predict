@@ -165,3 +165,18 @@ Verification: exact remote PR metadata and local documentation assertions checke
 ## 2026-12-20 — CHESS-021 STARTED (codex)
 
 Owner requested faster play. Starting from `a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0`, reuse Stockfish between successful searches in one match while keeping the existing timing and safeguards. Tests pending.
+
+### CHESS-021 — Worker reuse checks
+
+Codex tested implementation `c650889e643b642f3a8c25173fa43d549b5992bb` against `a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0`. The regression in `tests/browser/play.spec.mjs` counted two real Stockfish workers for a reply and forecast on the baseline. The candidate used one. `tests/platform.test.mjs` checks the same 650 ms budget and strength, a fresh position and readiness barrier for each search, stale output, failure, cancellation, retry and disposal. No engine distribution or dependency changed.
+
+Local PASS with Node 24.24.0 and Chromium 147.0.7727.0. Ran `npm ci --ignore-scripts`, `npm test` (40), `npm run build`, `npm run test:browser` (37), the four Python release archive tests, archive creation, the project protocol check and `git diff --check`. The system Chromium launcher lacked its executable and the Playwright download failed. Used a separate Chromium binary via `CHROMIUM_PATH` for the local browser tests.
+
+For the comparison, serve both Vite production builds locally. Use six fresh touch-enabled Chromium contexts per version, 390 × 844, no throttling, reversing the order in each successive pair. Restore a Normal Predict game as White after the AI forecast and White's e2e4 move. Tap e7 then e5. Use browser timestamps for the final tap's click event, the first Stockfish bestmove message, the next go command and the second bestmove. Count worker starts from the guess until the second response.
+
+| Version | Starts in each trial | Reply to forecast start, ms | Guess to second response, ms |
+| --- | --- | --- | --- |
+| Baseline | 2 | 313, 244, 333, 333, 392, 382 | 2037, 1919, 2049, 2113, 2238, 2089 |
+| Candidate | 1 | 25, 32, 21, 28, 33, 35 | 1650, 1735, 1762, 1796, 1630, 1804 |
+
+Median time between searches fell from 333 to 30 ms. The median for both responses fell from 2069 to about 1749 ms. These are local samples through engine output. Hardware, load, physical touch latency and final paint can affect the player experience. Hosted checks, independent review and any production release are separate.
