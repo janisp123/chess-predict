@@ -142,6 +142,9 @@ Owner approved a standalone Discord/social preview image with the game's dark bo
 
 - 2026-12-03 | CHESS-019 | dot | STARTED: animate Last Move and review navigation; crumble both colours on draws. Baseline: `247ced770f0415c923c797fde77630fbf020b5a2`.
 
+## 2026-12-04 — CHESS-020 STARTED (dot)
+Add an accessible build-info control to the start screen. Release identity must match the packaged checked commit; display its commit timestamp in Riga time. No game state, release or hosting changes.
+
 ### 2026-12-10 · App footer credit — LOCAL VERIFIED (not released)
 
 The app credit uses paegle.dev · 2026. A phone-sized browser verified the link opens separately without a referrer. No publication.
@@ -161,3 +164,6 @@ Owner approved documentation-only checkpoint reconciliation and offline validati
 Corrected CHESS-019 using [#3](https://github.com/janisp123/chess-predict/pull/3) merge `6aece06` and recorded the separate [#9](https://github.com/janisp123/chess-predict/pull/9) footer merge. The checkpoint distinguishes open PRs from completed integration; no new live claim.
 
 Verification: exact remote PR metadata and local documentation assertions checked. No application or live tests run; candidate remains for review. No runtime, settings, merge or deployment changes.
+
+## 2026-12-20 — CHESS-020 continuation STARTED (Codex)
+Recorded the start at `5e4c606` before reconciling draft #4 with main. Full browser regression passed 38/38 on checked build `3a09414`, including the merged footer. See [checkpoint](WORK_CHECKPOINT.md) for scope and draft #4 for final evidence. No release action.
