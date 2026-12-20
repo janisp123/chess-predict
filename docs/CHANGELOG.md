@@ -142,6 +142,11 @@ Owner approved a standalone Discord/social preview image with the game's dark bo
 
 - 2026-12-20 | CHESS-001–018 | Codex | STARTED: reconcile the completed game tasks above against merged PRs and archive stale TD statuses. Baseline `a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0`. Records only.
 
+- 2026-12-20 | CHESS-001–018 | Codex | DONE in Git. Owner requested the work and dot implemented it. [Original task details and acceptance criteria](https://github.com/janisp123/chess-predict/blob/a515c9a3a3d4575b46f6cd60b1fe0ec269c5d6e0/docs/TD_LIST.md) preserve the earlier candidate history.
+  - 2026-12-03 · CHESS-001–017, including the sharing image recorded above, merged in [#1](https://github.com/janisp123/chess-predict/pull/1) at `d16e3fed23c136ba182c27333badc7c5c11afb7f`. The [commit list](https://github.com/janisp123/chess-predict/pull/1/commits) covers the incremental changes. Final candidate `9257c0a113f22645326bcbe050cd70e96a3255c1` and merge share tree `bda170068a2128705a8f433f7a47c34aa2e3815e`.
+  - 2026-12-03 · CHESS-018, read-only review of finished games, merged in [#2](https://github.com/janisp123/chess-predict/pull/2) at `247ced770f0415c923c797fde77630fbf020b5a2`. CHESS-019 is separately recorded under AUDIT-P1 below.
+  - Verified merged records and main ancestry. No runtime tests or deployment checks repeated. Retain the original release boundaries. Review the TD archive through the normal documentation PR.
+
 - 2026-12-03 | CHESS-019 | dot | STARTED: animate Last Move and review navigation; crumble both colours on draws. Baseline: `247ced770f0415c923c797fde77630fbf020b5a2`.
 
 ### 2026-12-10 · App footer credit — LOCAL VERIFIED (not released)
