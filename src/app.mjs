@@ -4,7 +4,7 @@ import iconBlue from './icons/favicon-blue.svg?url&no-inline';
 import iconAmber from './icons/favicon-amber.svg?url&no-inline';
 import iconViolet from './icons/favicon-violet.svg?url&no-inline';
 import {createGame} from './game.mjs';
-import {findMove} from './engine.mjs';
+import {createEngine} from './engine.mjs';
 import {loadPreferences,savePreferences,loadGame,saveGame,PALETTE,EFFECTS} from './preferences.mjs';
 import {STRINGS} from './i18n.mjs';
 import {createPredictionRain} from './prediction-rain.mjs';
@@ -59,6 +59,15 @@ const el=(tag,cls,value)=>{const node=document.createElement(tag);if(cls)node.cl
 const squareElement=square=>board.querySelector('[data-square="'+square+'"]');
 const workerAsset=new URL(import.meta.env.BASE_URL+'engine/stockfish-19-lite-single.js',document.baseURI);
 
+const engine=createEngine(()=>new Worker(workerAsset));
+function releaseEngine(){
+  activeSearch?.abort();
+  activeSearch=null;
+  engine.dispose();
+}
+window.addEventListener('pagehide',releaseEngine);
+window.addEventListener('pageshow',event=>{if(event.persisted)void requestReply();});
+
 function render(){
   document.documentElement.lang=prefs.lang;
   document.documentElement.dataset.color=prefs.color;
@@ -101,6 +110,7 @@ function render(){
   $('replace-warning').hidden=!game;$('back').hidden=!game;$('back').disabled=flipping;
   if(showSetup || !game)return;
   const phase=game.phase(),outcome=game.outcome();
+  if(phase==='over')engine.dispose();
   const token=$('phase-token');
   token.dataset.kind=travel?'':phase==='player'?'move':phase==='guess'?'predict':'';
   token.hidden=!token.dataset.kind;
@@ -482,13 +492,13 @@ async function requestReply(){
   const current=game,controller=new AbortController();activeSearch=controller;
   let played=false;
   try {
-    const move=await findMove({difficulty:current.settings().difficulty,moves:current.engineMoves(),legalMoves:current.legal(),
-      makeWorker:()=>new Worker(workerAsset),signal:controller.signal});
+    const move=await engine.findMove({difficulty:current.settings().difficulty,moves:current.engineMoves(),legalMoves:current.legal(),
+      signal:controller.signal});
     if(game!==current||controller.signal.aborted)return;
     if(game.phase()!==phase||!(phase==='forecast'?game.forecast(move):game.reply(move)))throw new Error('Rejected illegal or stale engine output');
     persist();if(phase==='engine'){played=true;animatePlayedMove(game);if(!travel)showPredictionCue(current);}
   } catch {
-    if(game===current&&!controller.signal.aborted)engineFailed=true;
+    if(game===current&&!controller.signal.aborted){engine.dispose();engineFailed=true;}
   } finally{
     if(activeSearch===controller){activeSearch=null;render();if(played)settleNormalMove(current);void requestReply();}
   }
@@ -505,14 +515,14 @@ async function start(){
     await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?200:750));
     chosen=toss[0]%2?'b':'w';coin=chosen;flipping=false;
   }
-  activeSearch?.abort();activeSearch=null;cancelTravel();clearImpacts();clearFinale();clearPredictionCue();
+  releaseEngine();cancelTravel();clearImpacts();clearFinale();clearPredictionCue();
   replayFrame=null;
   game=createGame({mode:data.get('mode'),side:chosen,difficulty:data.get('difficulty')});
   engineFailed=false;selected=null;focusSquare=null;showSetup=false;
   persist();render();$('phase').focus({preventScroll:true});void requestReply();
 }
 setup.addEventListener('submit',event=>{event.preventDefault();void start();});
-$('new-game').addEventListener('click',()=>{selected=null;showSetup=true;cancelTravel();clearImpacts();clearFinale();render();setup.querySelector('input:checked')?.focus();});
+$('new-game').addEventListener('click',()=>{activeSearch?.abort();selected=null;showSetup=true;cancelTravel();clearImpacts();clearFinale();render();setup.querySelector('input:checked')?.focus();});
 $('back').addEventListener('click',()=>{showSetup=false;render();$('new-game').focus();void requestReply();});
 $('retry').addEventListener('click',()=>{engineFailed=false;render();$('phase').focus({preventScroll:true});void requestReply();});
 $('theme').addEventListener('click',()=>{
