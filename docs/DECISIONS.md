@@ -15,11 +15,12 @@
 
 | CONTINUOUS-001 | 2026-11-29 | Owner | Continue authorized roadmap within active execution; no unnecessary C/S/M prompts; preserve all gates and pause controls. | Active |
 
-| CODEX-001 | 2026-11-29 | Owner | Chat/CW first; Codex only for verified capability blockers, with minimum necessary handoff. | Active |
+| CODEX-001 | 2026-11-29 | Owner | Chat/CW first; Codex only for verified capability blockers, with minimum necessary handoff. | Superseded, 2026-12-26 |
 
-| HANDOFF-001 | 2026-11-29 | Owner | Revised: only CC (check others), AC (ask others), R (read-only answer plus reply). Earlier CW/CX/AW/AX shortcuts superseded. Owner controls activation and usage. | Active |
+| HANDOFF-001 | 2026-11-29 | Owner | Revised: only CC (check others), AC (ask others), R (read-only answer plus reply). Earlier CW/CX/AW/AX shortcuts superseded. Owner controls activation and usage. | Superseded, 2026-12-26 |
 
-| NEXT-ACTION-001 | 2026-11-30 | Owner | Explicit NEXT ACTION FOR YOU in every work/status update; immediately identify required owner input. Applies across agents/projects. | Active |
+| NEXT-ACTION-001 | 2026-11-30 | Owner | Explicit NEXT ACTION FOR YOU in every work/status update; immediately identify required owner input. Applies across agents/projects. | Superseded, 2026-12-26 |
+| COMMON-20261226 | 2026-12-26 | Owner | Current common protocol: R/RO/S/CC read-only, explicit reply for communication; C resumes previously authorized scope, cost-aware adviser choice and meaningful reporting; stronger local controls remain. | Active |
 
 | JOB-MONITOR-001 | 2026-11-30 | Owner | Runner-only CI heartbeat and real phase deadlines; read-only telemetry, no extra credentials or subscriptions. | Active |
 

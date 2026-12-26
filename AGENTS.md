@@ -14,9 +14,9 @@ Read [docs/MEMORY_PROTOCOL.md](docs/MEMORY_PROTOCOL.md). Bind the exact reposito
 
 ## Universal rules
 
-- HANDOFF-001: CC and R catch up on all new or edited handoffs using the per-role checkpoint and pending list in docs/AGENT_PROTOCOL.md. CC reads only. AC records addressed requests. R replies in each requested thread after checking clarifications and existing results.
+- HANDOFF-001: Cc checks other workers read-only; Ac requests a scoped opinion; R is read-only. Use the full verb `reply` for explicitly authorized handoff responses. Follow the [shared handoff rules](https://github.com/janisp123/ai-project-template-public/blob/main/docs/AGENT_PROTOCOL.md#attribution-and-handoffs); no routine owner relay.
 
-- CODEX-001: use Codex only when Chat/CW cannot safely complete the authorized work with available tools; verify capabilities and explain the specific blocker before handoff. See shared protocol.
+- CODEX-001: use the least costly suitable available worker and independent review when materially useful; [shared evidence-first rules](https://github.com/janisp123/ai-project-template-public/blob/main/docs/AGENT_PROTOCOL.md#qual-001--engineering-priorities). Verify capability; no implied new authority.
 
 - CONTINUOUS-001: continue approved work by default within active session; no routine C/S/M prompts. Follow shared protocol; stop only for genuine input, safety, scope, completion or execution limits.
 
@@ -26,7 +26,7 @@ Read [docs/MEMORY_PROTOCOL.md](docs/MEMORY_PROTOCOL.md). Bind the exact reposito
 - AUTO-MERGE-001 and RELEASE-GATE-001: conditional permission for checked merges of previously approved ordinary tasks; see shared protocol for gates and distinct production-release authorization.
 - CHECKPOINT-001: record STARTED before implementation and preserve durable checkpoints and evidence.
 
-- NEXT-ACTION-001: end every work/status update with **NEXT ACTION FOR YOU:** stating whether to wait, continue, provide input or do nothing; ask for necessary input immediately. See shared protocol.
+- NEXT-ACTION-001: report meaningful verified results, changed blockers, owner input or requested status only; name the next action and who owns it.
 
 - JOB-MONITOR-001: long CI jobs must publish genuine progress and heartbeat with bounded deadlines; use docs/JOB_MONITOR.md. Distinguish unknown telemetry from a confirmed overdue job; S reports an evidence-based phase checklist and progress indicator.
 
@@ -34,7 +34,7 @@ Read [docs/MEMORY_PROTOCOL.md](docs/MEMORY_PROTOCOL.md). Bind the exact reposito
 
 ## Project-specific rules
 
-Chess Predict is an independently deployable browser-only game. Current scope and tests are defined in the first-build design and plan under docs/superpowers/. No real user data, account, backend, runtime CDN, or shared credentials. No release without separate Owner approval and verified licensing, exact CI, mobile browser checks and production health; do not merge without explicit M for this task.
+Chess Predict is an independently deployable browser-only game. Current scope and tests are defined in the first-build design and plan under docs/superpowers/. No real user data, account, backend, runtime CDN, or shared credentials. The original first-build M/D gate remains historical, not blanket authority. For subsequent ordinary changes already authorized through integration/release, no redundant M/D; preserve verified licensing, exact CI, mobile browser checks, production health, and any specific owner release hold.
 
 ## Release lookup
 
